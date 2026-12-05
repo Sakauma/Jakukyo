@@ -22,8 +22,8 @@ const deals={pon:{seed:'Jakukyo-Pocket-01',label:/碰/,claimed:2},chi:{seed:'Gro
 async function recordDiscard(page,discard,stop,grab,dir,study,reference) {
   await page.mouse.move(2,2); await stop(); await page.clock.runFor(160);
   if(study) await writeFile(join(dir,'classic-table-before.webp'),await grab());
-  // Covers the near rack, wall and river, excluding the HUD and dock.
-  const clip={x:280,y:310,width:512,height:304,scale:1};
+  // Covers the near rack and river on the full-window canvas, clear of the floating slips.
+  const clip={x:280,y:400,width:512,height:304,scale:1};
   const frames=[[await grab(clip),416]];
   await discard.evaluate(el=>el.click());
   const path=[],tilts=[];
@@ -270,7 +270,8 @@ async function check(browser, target, study, reference=false, kind='pon', quick=
     const before=await page.evaluate(()=>window.riverPositions());
     const riverPoses=claimPreview && await page.evaluate(()=>Object.fromEntries(Object.keys(window.riverPositions()).map(k=>[k,window.poseOf(k)])));
     // Keep both the claimed discard and the caller's rack visible; trim the dock.
-    const meldClip={x:350,y:204,width:755,height:392,scale:1};
+    // The same table region, re-projected for the full-window canvas (table area y 0-768 instead of 56-646).
+    const meldClip={x:350,y:300,width:755,height:404,scale:1};
     const set=callDir ? [[await grab(meldClip),320]] : [];
     await call.evaluate(el=>el.click());
     // Read the committed pose before advancing even one animation frame.
@@ -285,8 +286,11 @@ async function check(browser, target, study, reference=false, kind='pon', quick=
       if(ms===readAt) assert.equal(await badge.count(),1,'one declaration for the receiving seat');
       if(callDir) set.push([await grab(meldClip),frameMs]);
     }
+    // The tool block now sits beside the meld row, so measure it against the real faces, not a clip edge.
     const tools=await page.locator('.table-tools').boundingBox();
-    assert.ok(tools && tools.y>=meldClip.y+meldClip.height,'the desktop tool strip stays below the exposed faces');
+    const faces=await page.evaluate(n=>Array.from({length:n},(_,i)=>window.meshVerticalExtent('meld:0:0:'+i)),kind==='kan'?4:3);
+    assert.ok(tools && faces.every(b=>tools.y>=b.bottom || tools.y+tools.height<=b.top || tools.x>=b.right || tools.x+tools.width<=b.left),
+      'the desktop tool block stays clear of the exposed faces');
     const after=await page.evaluate(()=>window.riverPositions()), taken=Object.keys(before).filter(key=>!(key in after));
     assert.equal(taken.length,1,'one public discard leaves its river');
     const finalMeld=meldPath.at(-1), companions=[0,1,2].filter(i=>i!==claimed);

@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef } from 'react';
 import type { KeyboardEvent, ReactNode } from 'react';
+import { Icon } from '../ui/Icon';
 import './experience.css';
 
 export function ExperienceDialog({ title, onClose, children, dismissible = true }: { title: string; onClose: () => void; children: ReactNode; dismissible?: boolean }) {
@@ -20,7 +21,7 @@ export function ExperienceDialog({ title, onClose, children, dismissible = true 
   }
   return <div className="experience-overlay" onClick={event => { if (dismissible && event.target === event.currentTarget) onClose(); }}>
     <section className="experience-panel" role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1} ref={panel} onKeyDown={keydown}>
-      <header className="experience-header"><h2 id={titleId}>{title}</h2>{dismissible && <button type="button" className="experience-close" aria-label={`关闭${title}`} onClick={onClose}>×</button>}</header>
+      <header className="experience-header"><h2 id={titleId}>{title}</h2>{dismissible && <button type="button" className="btn btn-ghost btn-icon experience-close" aria-label={`关闭${title}`} onClick={onClose}><Icon name="close" /></button>}</header>
       <div className="experience-content">{children}</div>
     </section>
   </div>;

@@ -21,7 +21,7 @@ function texture(canvas: HTMLCanvasElement, color = true) {
 }
 
 /** Mature CC0 symbols are shared by the 3D material, river history, and settlement UI. */
-function drawGlyph(ctx: CanvasRenderingContext2D, code: string, theme: TableTheme) {
+export function drawGlyph(ctx: CanvasRenderingContext2D, code: string, theme: TableTheme) {
   const symbol = tileSymbol(code);
   if (symbol) { ctx.drawImage(symbol, 8, 10, 240, 332); return; }
   if (code[0] !== 'f') return;
@@ -55,6 +55,11 @@ export function tileSurface(code: string, theme: TableTheme = getTheme(), small 
   if (!textures.has(key)) {
     const glyph = surface(); drawGlyph(glyph.ctx, code, theme);
     const face = surface(); face.ctx.fillStyle = theme.tileFace; face.ctx.fillRect(0, 0, WIDTH, HEIGHT);
+    // 白玉：自上而下的冷暖渐变；外圈一道金线。亮度都高于墨色阈值，不影响牌面可读性。
+    const jade = face.ctx.createLinearGradient(0, 0, 0, HEIGHT);
+    jade.addColorStop(0, 'rgba(255,255,255,.5)'); jade.addColorStop(.5, 'rgba(255,255,255,0)'); jade.addColorStop(1, 'rgba(132,150,232,.14)');
+    face.ctx.fillStyle = jade; face.ctx.fillRect(0, 0, WIDTH, HEIGHT);
+    face.ctx.strokeStyle = 'rgba(206,164,88,.5)'; face.ctx.lineWidth = 3; face.ctx.strokeRect(10, 10, WIDTH - 20, HEIGHT - 20);
     if (riverInk) {
       // Thicken the original transparent strokes before mipmapping. At far
       // seats the gain is a fraction of a screen pixel, not an outline or a blur.
@@ -64,21 +69,32 @@ export function tileSurface(code: string, theme: TableTheme = getTheme(), small 
       face.ctx.shadowColor = 'rgba(45,35,26,.28)'; face.ctx.shadowBlur = 1.1; face.ctx.shadowOffsetY = .8;
     }
     face.ctx.drawImage(glyph.canvas, 0, 0); textures.set(key, texture(face.canvas));
-    if (!textures.has(`engraving:${code}`)) {
-      const image = glyph.ctx.getImageData(0, 0, WIDTH, HEIGHT), bump = surface(128, 176), rough = surface(128, 176);
-      const bumpPixels = bump.ctx.createImageData(128, 176), roughPixels = rough.ctx.createImageData(128, 176);
-      for (let y = 0; y < 176; y++) for (let x = 0; x < 128; x++) {
-        const target = (y * 128 + x) * 4, source = ((y * 2) * WIDTH + x * 2) * 4;
-        const luminance = (image.data[source] * .2126 + image.data[source + 1] * .7152 + image.data[source + 2] * .0722) / 255;
-        const alpha = (image.data[source + 3] / 255) * (1 - luminance), height = 245 - Math.round(alpha * 155), roughness = 140 + Math.round(alpha * 72);
-        for (let channel = 0; channel < 3; channel++) { bumpPixels.data[target + channel] = height; roughPixels.data[target + channel] = roughness; }
-        bumpPixels.data[target + 3] = roughPixels.data[target + 3] = 255;
-      }
-      bump.ctx.putImageData(bumpPixels, 0, 0); rough.ctx.putImageData(roughPixels, 0, 0);
-      textures.set(`engraving:${code}`, texture(bump.canvas, false)); textures.set(`rough:${code}`, texture(rough.canvas, false));
-    }
   }
-  return { map: textures.get(key)!, bump: textures.get(`engraving:${code}`)!, roughness: textures.get(`rough:${code}`)! };
+  const engraving = tileEngraving(code, theme);
+  return { map: textures.get(key)!, bump: engraving.bump, roughness: engraving.roughness };
+}
+
+/**
+ * The glyph's relief, shared by every painted face: a shallow bite for the
+ * bump and a duller patch for the roughness. Cached per code so the lit
+ * table and the flat portraits never upload it twice.
+ */
+export function tileEngraving(code: string, theme: TableTheme = getTheme()) {
+  if (!textures.has(`engraving:${code}`)) {
+    const glyph = surface(); drawGlyph(glyph.ctx, code, theme);
+    const image = glyph.ctx.getImageData(0, 0, WIDTH, HEIGHT), bump = surface(128, 176), rough = surface(128, 176);
+    const bumpPixels = bump.ctx.createImageData(128, 176), roughPixels = rough.ctx.createImageData(128, 176);
+    for (let y = 0; y < 176; y++) for (let x = 0; x < 128; x++) {
+      const target = (y * 128 + x) * 4, source = ((y * 2) * WIDTH + x * 2) * 4;
+      const luminance = (image.data[source] * .2126 + image.data[source + 1] * .7152 + image.data[source + 2] * .0722) / 255;
+      const alpha = (image.data[source + 3] / 255) * (1 - luminance), height = 245 - Math.round(alpha * 155), roughness = 140 + Math.round(alpha * 72);
+      for (let channel = 0; channel < 3; channel++) { bumpPixels.data[target + channel] = height; roughPixels.data[target + channel] = roughness; }
+      bumpPixels.data[target + 3] = roughPixels.data[target + 3] = 255;
+    }
+    bump.ctx.putImageData(bumpPixels, 0, 0); rough.ctx.putImageData(roughPixels, 0, 0);
+    textures.set(`engraving:${code}`, texture(bump.canvas, false)); textures.set(`rough:${code}`, texture(rough.canvas, false));
+  }
+  return { bump: textures.get(`engraving:${code}`)!, roughness: textures.get(`rough:${code}`)! };
 }
 
 export function tileTexture(code: string, theme: TableTheme = getTheme()) { return tileSurface(code, theme).map; }
@@ -92,7 +108,7 @@ export function pixelBackTexture(theme: TableTheme) {
     // All closed backs share the die, regardless of the concealed tile code.
     ctx.fillStyle = theme.background; ctx.fillRect(0,0,32,44);
     ctx.fillStyle = theme.tileBack; ctx.fillRect(2,2,28,40);
-    ctx.fillStyle = theme.ui.border;
+    ctx.fillStyle = theme.ui.line;
     for(const [x,y,w,h] of [[3,3,16,1],[3,4,1,11],[12,40,17,1],[28,29,1,11]]) ctx.fillRect(x,y,w,h);
     const feather=['........##','......####','.....###.#','...####.#.','..####.##.','.###..##..','###.###...','##.###....','..###.....','.##.......'];
     if(theme.motif!=='plain') feather.forEach((line,y)=>[...line].forEach((p,x)=>{
@@ -113,50 +129,88 @@ function noise(seed: number) {
 export function feltSurface(theme: TableTheme) {
   const key = `felt:${theme.id}`;
   if (!textures.has(key)) {
-    const cloth = surface(256, 256), relief = surface(256, 256), random = noise(173);
+    const size = 512;
+    const cloth = surface(size, size), relief = surface(size, size), random = noise(173), broad = noise(431);
     const base = new THREE.Color(theme.felt); base.convertLinearToSRGB();
-    const pixels = cloth.ctx.createImageData(256, 256), heights = relief.ctx.createImageData(256, 256);
-    for (let y = 0; y < 256; y++) for (let x = 0; x < 256; x++) {
-      const at = (y * 256 + x) * 4, fiber = random(), weave = ((x + Math.floor(y / 2)) % 4 < 2 ? 1 : -1);
-      const shade = .95 + fiber * .09 + weave * .012;
+    // Two value-noise lattices tile across the cloth: brushed patches and the nap
+    // itself. Per-pixel fibre alone averages out at table distance.
+    const lattice = (cells: number) => {
+      const values = Array.from({ length: cells * cells }, () => broad());
+      return (x: number, y: number) => {
+        const fx = x / size * cells, fy = y / size * cells;
+        const x0 = Math.floor(fx), y0 = Math.floor(fy), tx = fx - x0, ty = fy - y0;
+        const sx = tx * tx * (3 - 2 * tx), sy = ty * ty * (3 - 2 * ty);
+        const at = (i: number, j: number) => values[((j % cells) + cells) % cells * cells + ((i % cells) + cells) % cells];
+        const top = at(x0, y0) + (at(x0 + 1, y0) - at(x0, y0)) * sx;
+        const bottom = at(x0, y0 + 1) + (at(x0 + 1, y0 + 1) - at(x0, y0 + 1)) * sx;
+        return top + (bottom - top) * sy;
+      };
+    };
+    const patch = lattice(5), nap = lattice(36);
+    const pixels = cloth.ctx.createImageData(size, size), heights = relief.ctx.createImageData(size, size);
+    for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+      const at = (y * size + x) * 4, fiber = random(), weave = ((x + Math.floor(y / 2)) % 4 < 2 ? 1 : -1);
+      const shade = .93 + (patch(x, y) - .5) * .09 + (nap(x, y) - .5) * .16 + fiber * .06 + weave * .014;
       pixels.data[at] = Math.min(255, base.r * 255 * shade); pixels.data[at + 1] = Math.min(255, base.g * 255 * shade); pixels.data[at + 2] = Math.min(255, base.b * 255 * shade); pixels.data[at + 3] = 255;
-      heights.data[at] = heights.data[at + 1] = heights.data[at + 2] = 110 + fiber * 45 + weave * 13; heights.data[at + 3] = 255;
+      heights.data[at] = heights.data[at + 1] = heights.data[at + 2] = 110 + (patch(x, y) - .5) * 30 + (nap(x, y) - .5) * 90 + fiber * 40 + weave * 13; heights.data[at + 3] = 255;
     }
     cloth.ctx.putImageData(pixels, 0, 0); relief.ctx.putImageData(heights, 0, 0);
     if (theme.motif === 'petal') {
       cloth.ctx.fillStyle = 'rgba(255,224,235,.035)';
-      for (let i = 0; i < 5; i++) { cloth.ctx.save(); cloth.ctx.translate(128, 128); cloth.ctx.rotate(i * Math.PI * 2 / 5); cloth.ctx.beginPath(); cloth.ctx.ellipse(0, -20, 9, 18, 0, 0, Math.PI * 2); cloth.ctx.fill(); cloth.ctx.restore(); }
+      for (let i = 0; i < 5; i++) { cloth.ctx.save(); cloth.ctx.translate(256, 256); cloth.ctx.rotate(i * Math.PI * 2 / 5); cloth.ctx.beginPath(); cloth.ctx.ellipse(0, -40, 18, 36, 0, 0, Math.PI * 2); cloth.ctx.fill(); cloth.ctx.restore(); }
     } else if (theme.motif === 'stars') {
-      cloth.ctx.strokeStyle = 'rgba(216,232,255,.045)'; cloth.ctx.lineWidth = 1;
-      cloth.ctx.beginPath(); cloth.ctx.moveTo(128, 110); cloth.ctx.lineTo(128, 146); cloth.ctx.moveTo(110, 128); cloth.ctx.lineTo(146, 128); cloth.ctx.stroke();
+      cloth.ctx.strokeStyle = 'rgba(216,232,255,.045)'; cloth.ctx.lineWidth = 2;
+      cloth.ctx.beginPath(); cloth.ctx.moveTo(256, 220); cloth.ctx.lineTo(256, 292); cloth.ctx.moveTo(220, 256); cloth.ctx.lineTo(292, 256); cloth.ctx.stroke();
     }
     const map = texture(cloth.canvas), bump = texture(relief.canvas, false);
-    for (const tex of [map, bump]) { tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(16, 16); }
+    for (const tex of [map, bump]) { tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(11, 11); }
     textures.set(key, map); textures.set(`${key}:bump`, bump);
   }
   return { map: textures.get(key)!, bump: textures.get(`${key}:bump`)! };
 }
 
+
 export function woodSurface(theme: TableTheme) {
   const key = `wood:${theme.id}`;
   if (!textures.has(key)) {
-    const wood = surface(512, 128), relief = surface(512, 128), random = noise(917);
+    const W = 1024, H = 256;
+    const wood = surface(W, H), relief = surface(W, H), random = noise(917);
     const base = new THREE.Color(theme.rail); base.convertLinearToSRGB();
-    const pixels = wood.ctx.createImageData(512, 128), heights = relief.ctx.createImageData(512, 128);
-    for (let y = 0; y < 128; y++) for (let x = 0; x < 512; x++) {
-      const at = (y * 512 + x) * 4;
-      const warp = Math.sin(x * .019) * 2.4 + Math.sin(x * .006 + y * .06) * 3;
-      const grain = Math.sin((y + warp) * 2.9) * .035 + Math.sin((y + warp) * .52) * .055 + (random() - .5) * .035;
-      const shade = 1 + grain;
+    const pixels = wood.ctx.createImageData(W, H), heights = relief.ctx.createImageData(W, H);
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const at = (y * W + x) * 4, u = x / W * Math.PI * 2;
+      // Cathedral figure: slow arches that wander along the board and tile across it.
+      const warp = Math.sin(u) * 9 + Math.sin(u * 2 + y * .035) * 11;
+      const ring = Math.sin((y + warp) * .19) * .5 + .5;
+      // Latewood lines are darker and stand a little proud of the earlywood.
+      const grain = -Math.pow(ring, 2.4) * .2 + Math.sin((y + warp) * 1.9) * .035 + (random() - .5) * .05;
+      // Pores: short dark flecks that follow the grain.
+      const pore = random() < .016 ? -.18 : 0;
+      const shade = 1.04 + grain + pore;
       pixels.data[at] = Math.min(255, base.r * 255 * shade); pixels.data[at + 1] = Math.min(255, base.g * 255 * shade); pixels.data[at + 2] = Math.min(255, base.b * 255 * shade); pixels.data[at + 3] = 255;
-      heights.data[at] = heights.data[at + 1] = heights.data[at + 2] = 128 + grain * 230; heights.data[at + 3] = 255;
+      heights.data[at] = heights.data[at + 1] = heights.data[at + 2] = 128 + (grain + pore) * 300; heights.data[at + 3] = 255;
     }
     wood.ctx.putImageData(pixels, 0, 0); relief.ctx.putImageData(heights, 0, 0);
     const map = texture(wood.canvas), bump = texture(relief.canvas, false);
-    for (const tex of [map, bump]) { tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(3, 1); }
+    for (const tex of [map, bump]) { tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(5, 1); }
     textures.set(key, map); textures.set(`${key}:bump`, bump);
   }
   return { map: textures.get(key)!, bump: textures.get(`${key}:bump`)! };
+}
+
+/** The lamp over the cloth: a warm pool a little towards the player, soft occlusion along the four edges. */
+export function feltShadeTexture() {
+  const existing = textures.get('felt-shade'); if (existing) return existing;
+  const { canvas, ctx } = surface(512, 512), depth = 84;
+  for (const [x0, y0, x1, y1] of [[0, 0, 0, depth], [0, 512, 0, 512 - depth], [0, 0, depth, 0], [512, 0, 512 - depth, 0]]) {
+    const gradient = ctx.createLinearGradient(x0, y0, x1, y1);
+    gradient.addColorStop(0, 'rgba(0,0,0,.5)'); gradient.addColorStop(.3, 'rgba(0,0,0,.2)'); gradient.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = gradient; ctx.fillRect(0, 0, 512, 512);
+  }
+  const pool = ctx.createRadialGradient(256, 300, 30, 256, 300, 330);
+  pool.addColorStop(0, 'rgba(255,246,226,.12)'); pool.addColorStop(.55, 'rgba(255,246,226,.05)'); pool.addColorStop(1, 'rgba(255,246,226,0)');
+  ctx.fillStyle = pool; ctx.fillRect(0, 0, 512, 512);
+  const result = texture(canvas); textures.set('felt-shade', result); return result;
 }
 
 export function contactTexture() {

@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import type { GameSnapshot, HandTile, MeldView } from '../game/types';
 import { feltSurface, woodSurface } from './tileTextures';
-import { tileBody, tileBack, tileMaterials, tileRestHeight, contactPlane, tileMatchOutline, tileMatchMaterial, tileHoverMaterial, tileDropMaterial, latestDiscardMarker, latestDiscardMarkerBorder, latestDiscardMarkerFill, handHitBox, alignHandHitBox, handHitGeometry, handHitMaterial, tableBody, tableInlay, tableFelt, longRail, shortRail, centerBase } from './tableMaterials';
+import { tileBody, tileBack, tileMaterials, tileRestHeight, contactPlane, tileMatchOutline, tileMatchMaterial, tileHoverMaterial, tileDropMaterial, latestDiscardMarker, latestDiscardMarkerBorder, latestDiscardMarkerFill, handHitBox, alignHandHitBox, handHitGeometry, handHitMaterial, tableBody, tableInlay, tableFelt, longRail, shortRail, longRailInlay, shortRailInlay, RAIL_X, RAIL_Y, RAIL_Z, RAIL_TOP, centerBase, cornerCap, feltShade, feltShadeMaterial, FELT_TOP } from './tableMaterials';
 import { getTheme, tableSeat } from './themes';
 import type { TableTheme } from './themes';
 import type { WinEffect } from '../effects/winEffects';
@@ -476,14 +476,24 @@ interface SceneProps {
   onTileDiscard?: (tileId: string, selectionScope: string, action: DiscardAction) => boolean;
 }
 
-/** A generated indoor softbox environment, with no HDR file or network request. */
+/** A softbox panel for the generated environment: it only ever shows up in reflections. */
+function softbox(width: number, height: number, at: [number, number, number], intensity: number) {
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(width, height), new THREE.MeshBasicMaterial({ color: new THREE.Color(intensity, intensity * .95, intensity * .86), side: THREE.DoubleSide }));
+  mesh.position.set(...at); mesh.lookAt(0, 0, 0);
+  return mesh;
+}
+
+/** A generated indoor environment, with no HDR file or network request. */
 function StudioEnvironment() {
   const { gl, scene } = useThree();
   useEffect(() => {
     const room = new RoomEnvironment(), generator = new THREE.PMREMGenerator(gl);
+    // Two softboxes over the table: one behind it for the flat rivers and walls,
+    // one overhead for the tilted hand. Glazed faces pick them up as a sheen.
+    room.add(softbox(6, 4, [0, 13, -15], 14), softbox(8, 3, [0, 20, 0], 14));
     const environment = generator.fromScene(room, .025, .1, 100);
     const previous = scene.environment;
-    scene.environment = environment.texture; scene.environmentIntensity = .32;
+    scene.environment = environment.texture; scene.environmentIntensity = .5;
     room.dispose(); generator.dispose();
     return () => { scene.environment = previous; environment.dispose(); };
   }, [gl, scene]);
@@ -493,12 +503,26 @@ function StudioEnvironment() {
 function ClassicTableFrame({ theme }: { theme: TableTheme }) {
   const felt = useMemo(() => feltSurface(theme), [theme]);
   const wood = useMemo(() => woodSurface(theme), [theme]);
+  // Brushed cloth brightens at grazing angles: the nap catches the lamp.
+  const nap = useMemo(() => new THREE.Color(theme.felt).lerp(new THREE.Color('#ffffff'), .25), [theme.felt]);
+  // One lacquered walnut for the skirt and the frame, one brass for every fitting.
+  const frame = useMemo(() => new THREE.MeshPhysicalMaterial({ map: wood.map, bumpMap: wood.bump, bumpScale: .03, roughness: .3, clearcoat: .55, clearcoatRoughness: .18 }), [wood]);
+  const brass = useMemo(() => new THREE.MeshStandardMaterial({ color: theme.trim, roughness: .24, metalness: 1, envMapIntensity: 2.4 }), [theme.trim]);
+  useEffect(() => () => { frame.dispose(); brass.dispose(); }, [frame, brass]);
   return <>
-    <mesh position={[0, -.39, 0]} geometry={tableBody} receiveShadow castShadow><meshPhysicalMaterial map={wood.map} bumpMap={wood.bump} bumpScale={.009} roughness={.36} clearcoat={.24} clearcoatRoughness={.36} /></mesh>
-    <mesh position={[0, -.05, 0]} geometry={tableInlay} receiveShadow><meshStandardMaterial color={theme.trim} roughness={.32} metalness={.68} /></mesh>
-    <mesh position={[0, .025, 0]} geometry={tableFelt} receiveShadow><meshStandardMaterial map={felt.map} bumpMap={felt.bump} bumpScale={.013} roughness={.97} envMapIntensity={.22} /></mesh>
-    {[-6.82, 6.82].map(x => <mesh key={x} position={[x, .025, 0]} rotation={[0, Math.PI / 2, 0]} geometry={shortRail} castShadow receiveShadow><meshPhysicalMaterial map={wood.map} bumpMap={wood.bump} bumpScale={.008} roughness={.33} clearcoat={.32} clearcoatRoughness={.34} /></mesh>)}
-    {[-6.59, 6.59].map(z => <mesh key={z} position={[0, .025, z]} geometry={longRail} castShadow receiveShadow><meshPhysicalMaterial map={wood.map} bumpMap={wood.bump} bumpScale={.008} roughness={.33} clearcoat={.32} clearcoatRoughness={.34} /></mesh>)}
+    <mesh position={[0, -.39, 0]} geometry={tableBody} material={frame} receiveShadow castShadow />
+    <mesh position={[0, -.05, 0]} geometry={tableInlay} material={brass} receiveShadow />
+    <mesh position={[0, .025, 0]} geometry={tableFelt} receiveShadow><meshPhysicalMaterial map={felt.map} bumpMap={felt.bump} bumpScale={.05} roughness={.96} sheen={.35} sheenRoughness={.5} sheenColor={nap} envMapIntensity={.3} /></mesh>
+    <mesh position={[0, FELT_TOP + .0005, 0]} rotation={[-Math.PI / 2, 0, 0]} geometry={feltShade} material={feltShadeMaterial} raycast={noRaycast} />
+    {[-RAIL_X, RAIL_X].map(x => <group key={x} position={[x, RAIL_Y, 0]} rotation={[0, Math.PI / 2, 0]}>
+      <mesh geometry={shortRail} material={frame} castShadow receiveShadow />
+      <mesh position={[0, RAIL_TOP - RAIL_Y + .003, x > 0 ? -.19 : .19]} geometry={shortRailInlay} material={brass} />
+    </group>)}
+    {[-RAIL_Z, RAIL_Z].map(z => <group key={z} position={[0, RAIL_Y, z]}>
+      <mesh geometry={longRail} material={frame} castShadow receiveShadow />
+      <mesh position={[0, RAIL_TOP - RAIL_Y + .003, z > 0 ? -.19 : .19]} geometry={longRailInlay} material={brass} />
+    </group>)}
+    {[-1, 1].flatMap(x => [-1, 1].map(z => <mesh key={`${x}:${z}`} position={[x * RAIL_X, .05, z * RAIL_Z]} geometry={cornerCap} material={brass} castShadow receiveShadow />))}
   </>;
 }
 
@@ -508,6 +532,8 @@ function Scene({ snapshot, selectedId, selectedIds = [], interactiveIds, display
   const rear = screenRivers ? fieldRearExtension(view === 'overhead') : 0;
   useLayoutEffect(() => { gl.domElement.dataset.riverRenderer = screenRivers ? 'screen' : 'mesh'; }, [gl,screenRivers]);
   const desired = useMemo(() => new THREE.Vector3(), []);
+  // The floor picks up a little cloth colour, so the lamp pool reads as bounce light.
+  const floor = useMemo(() => new THREE.Color(theme.background).lerp(new THREE.Color(theme.felt), .22), [theme.background, theme.felt]);
   const compact = size.width <= 1100 && size.height <= 420 && size.width > size.height * 1.6;
   // Frame the preview in the free space beside the menu without moving/cropping
   // the canvas. The same camera is used for rendering and pointer raycasts.
@@ -568,9 +594,13 @@ function Scene({ snapshot, selectedId, selectedIds = [], interactiveIds, display
   return <ClassicObstacles.Provider value={obstacles}>
     {!theme.pixel && <StudioEnvironment />}
     <color attach="background" args={[theme.background]} /><fog attach="fog" args={[theme.background, 28, 54]} />
-    <ambientLight intensity={theme.pixel ? .8 : theme.id === 'contrast' ? .22 : .07} /><hemisphereLight args={[theme.light, '#17251f', .25]} />
-    <directionalLight position={[5, 6, -5]} intensity={.34} color={theme.fillLight} />
-    <mesh position={[0, -.92, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow><planeGeometry args={[100, 100]} />{theme.pixel ? <meshBasicMaterial color={theme.background} /> : <meshStandardMaterial color={theme.background} roughness={.95} />}</mesh>
+    <ambientLight intensity={theme.pixel ? .8 : theme.id === 'contrast' ? .2 : .05} /><hemisphereLight args={[theme.light, theme.background, theme.pixel ? .25 : .16]} />
+    <directionalLight position={[5, 6, -5]} intensity={theme.pixel ? .34 : .2} color={theme.fillLight} />
+    {/* An overhead lamp pool: brighter cloth in the middle, softer corners. */}
+    {!theme.pixel && <spotLight position={[0, 15, 1]} angle={.85} penumbra={1} decay={0} intensity={theme.id === 'contrast' ? .3 : .4} color={theme.light} />}
+    {/* A lamp behind the table: it rakes the tile edges and the frame, and gives the glaze something to reflect. */}
+    {!theme.pixel && <directionalLight position={[0, 14, -9]} intensity={theme.id === 'contrast' ? .3 : .5} color={theme.light} />}
+    <mesh position={[0, -.92, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow><planeGeometry args={[100, 100]} />{theme.pixel ? <meshBasicMaterial color={theme.background} /> : <meshStandardMaterial color={floor} roughness={.95} />}</mesh>
     {theme.pixel ? <group position={[0,0,-rear/2]} scale={[1+2*extraX/14.15,1,1+rear/13.55]}><PixelTableFrame theme={theme} /></group> : <ClassicTableFrame theme={theme} />}
     <Center snapshot={snapshot} theme={theme} playerCount={playerCount} /><Walls remaining={snapshot?.round.tilesLeft ?? 70} theme={theme} reserve={reserve} indicators={snapshot?.round.doraIndicators ?? ['p4']} placementSeed={motionFrame.placementSeed} phase={roundPresentation} extraX={extraX} rear={rear} motions={motionFrame.motions} reduced={reducedMotion} />
     {celebration && !theme.pixel && <TableCelebration key={celebration.id} effect={celebration} theme={theme} />}

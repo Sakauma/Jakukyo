@@ -1,0 +1,139 @@
+/* ==========================================================================
+   经典模式 · 手机横屏
+   书签收成一个「目录」键；牌桌保持宽幅，底部一条 64px 的指令纸带。
+   选择器比桌面规则多一层，保证同在手机断点时压过 classic.css 里的桌面规则。
+   ========================================================================== */
+
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 1100px) {
+  /* ---------- 目录 ---------- */
+  .app:not(.pixel-mode) .rail { top: 0; bottom: auto; left: 0; width: auto; flex-direction: row; padding: 4px; }
+  .app:not(.pixel-mode) .rail .rail-seal { display: none; }
+  .app:not(.pixel-mode) .rail .rail-menu {
+    display: grid; place-items: center; width: 44px; height: 44px;
+    border: 1px solid var(--hair-2); border-radius: 10px; background: var(--paper); color: var(--ink);
+    box-shadow: var(--slip-shadow);
+  }
+  .app:not(.pixel-mode) .rail .rail-tabs { display: none; }
+  .app:not(.pixel-mode) .rail .rail-tabs.is-open {
+    display: grid; grid-template-columns: repeat(4, 60px); gap: 4px;
+    position: absolute; top: 52px; left: 4px; width: auto; padding: 6px;
+    border: 1px solid var(--hair-2); border-radius: 12px; background: var(--paper); box-shadow: var(--slip-shadow);
+  }
+  .app:not(.pixel-mode) .rail .rail-tab { width: 60px; min-height: 44px; padding: 0; border: 1px solid var(--hair); border-radius: 8px; box-shadow: none; }
+  .app:not(.pixel-mode) .rail .rail-tab > span { writing-mode: horizontal-tb; letter-spacing: 0; text-indent: 0; }
+  .app:not(.pixel-mode) .rail .rail-tab:hover,
+  .app:not(.pixel-mode) .rail .rail-tab.is-active,
+  .app:not(.pixel-mode) .rail .rail-tab.is-active:hover { transform: none; }
+  .app:not(.pixel-mode) .rail .rail-tab.is-active::before { top: 5px; bottom: auto; left: 8px; right: 8px; width: auto; height: 2px; border-radius: 1px; }
+  .app:not(.pixel-mode) .rail .rail-tab.rail-gap { margin-top: 0; }
+  .app:not(.pixel-mode) .rail .rail-tab.rail-tools { display: flex; }
+  .app:not(.pixel-mode) .rail .rail-tab.rail-leave { margin-top: 0; grid-column: 1 / -1; }
+  /* 结算单铺满整屏时收起目录键，免得压住表头 */
+  .app:not(.pixel-mode):has(.settlement-overlay) .rail { display: none; }
+
+  /* ---------- 舞台与指令纸带 ---------- */
+  .app:not(.pixel-mode) .game-shell { display: flex; flex-direction: column; justify-content: flex-start; }
+  .app:not(.pixel-mode) .table-workspace { display: block; position: relative; flex: 1 1 auto; min-height: 0; max-height: none; }
+  .app:not(.pixel-mode) .table-area { position: absolute; inset: 0; }
+  .app:not(.pixel-mode) .game-shell .play-dock {
+    position: relative; left: auto; right: auto; bottom: auto; transform: none;
+    flex: none; width: auto; max-width: none; min-height: 64px; padding: 6px 10px; gap: 8px;
+    border: 0; border-top: 1px solid var(--hair-2); border-radius: 0; box-shadow: none;
+  }
+  .app:not(.pixel-mode) .game-shell .play-dock > .my-seat { min-width: 0; max-width: 132px; gap: 8px; padding-right: 8px; }
+  .app:not(.pixel-mode) .game-shell .my-avatar { width: 28px; height: 32px; font-size: 19px; border-radius: 8px; }
+  .app:not(.pixel-mode) .game-shell .my-name { gap: 4px; margin-bottom: 1px; }
+  .app:not(.pixel-mode) .game-shell .my-seat strong { font-size: 17px; line-height: 1.1; }
+  .app:not(.pixel-mode) .game-shell .my-bonuses { display: none; }
+  .app:not(.pixel-mode) .game-shell .play-dock > .turn-prompt { flex: 1 1 100px; min-width: 70px; max-width: 200px; }
+  .app:not(.pixel-mode) .game-shell .prompt-title { font-size: var(--fs-sm); }
+  .app:not(.pixel-mode) .game-shell .prompt-detail { font-size: var(--fs-xs); margin-top: 2px; }
+  .app:not(.pixel-mode) .game-shell .turn-prompt > .quick-controls { display: none; }
+  .app:not(.pixel-mode) .game-shell .play-dock > .response-actions { flex: 1 1 300px; min-width: 0; gap: 6px; overflow: hidden; }
+  .app:not(.pixel-mode) .game-shell .response-actions > .game-actions {
+    flex: 1 1 auto; justify-content: flex-start; flex-wrap: nowrap; min-width: 0; max-height: none;
+    overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; overscroll-behavior-x: contain;
+  }
+  .app:not(.pixel-mode) .game-shell .game-actions > .action-button,
+  .app:not(.pixel-mode) .game-shell .win-actions > .action-button { flex: none; min-width: 60px; min-height: 48px; padding: 8px 12px; white-space: nowrap; }
+  .app:not(.pixel-mode) .game-shell .game-actions > .discard-button { flex: none; width: auto; min-width: 124px; min-height: 48px; padding: 8px 12px; gap: 8px; }
+  .app:not(.pixel-mode) .game-shell .auto-control { gap: 0; padding-left: 0; border-left: 0; }
+  .app:not(.pixel-mode) .game-shell .auto-control .icon-button { width: 48px; height: 48px; }
+  .app:not(.pixel-mode) .game-shell .auto-difficulty-control { display: none; }
+
+  /* ---------- 记分条与座位签 ---------- */
+  .app:not(.pixel-mode) .table-area .table-ledger { left: 52px; top: 4px; border-radius: 10px; }
+  .app:not(.pixel-mode) .table-area .table-ledger .round-chip { gap: 7px; padding: 5px 9px; font-size: var(--fs-xs); }
+  .app:not(.pixel-mode) .table-area .table-ledger .round-chip .round-name { padding: 4px 7px; font-size: var(--fs-sm); }
+  .app:not(.pixel-mode) .table-area .table-ledger .dora-chip { gap: 6px; padding: 4px 9px; }
+  .app:not(.pixel-mode) .table-area .table-ledger .dora-chip .eyebrow { display: none; }
+  .app:not(.pixel-mode) .table-area .table-ledger .dora-chip .tile-portrait { --tile-w: 20px; }
+  .app:not(.pixel-mode) .table-area .seat { max-width: 150px; gap: 8px; padding: 5px 8px 5px 5px; border-radius: 10px; }
+  .app:not(.pixel-mode) .table-area .seat-2 { top: 4px; }
+  .app:not(.pixel-mode) .table-area .seat-1,
+  .app:not(.pixel-mode) .table-area .seat-3 { top: auto; bottom: 6px; transform: none; }
+  .app:not(.pixel-mode) .table-area .seat-1 { right: 4px; }
+  .app:not(.pixel-mode) .table-area .seat-3 { left: 4px; }
+  .app:not(.pixel-mode) .table-area .seat-avatar { width: 26px; height: 30px; font-size: 17px; }
+  .app:not(.pixel-mode) .table-area .seat-points { font-size: var(--fs-md); }
+  .app:not(.pixel-mode) .table-area .river-page-note { display: none; }
+
+  /* ---------- 牌桌工具：目录里的弹出面板 ---------- */
+  .app:not(.pixel-mode) .table-area > .table-tools {
+    display: none; position: fixed; z-index: 6;
+    top: calc(var(--safe-top) + 52px); right: calc(var(--safe-right) + 6px); bottom: auto; left: auto;
+    grid-template-columns: repeat(3, 56px); gap: 4px; padding: 6px; border-radius: 12px; box-shadow: var(--slip-shadow);
+  }
+  .app:not(.pixel-mode) .table-area > .table-tools.mobile-open { display: grid; }
+  .app:not(.pixel-mode) .table-area > .table-tools .tool-chip { width: 56px; height: 48px; }
+  .app:not(.pixel-mode) .table-area > .table-tools .exchange-policy-quick { grid-column: 1 / -1; }
+  .app:not(.pixel-mode) .table-area > .table-tools .exchange-policy-quick select { max-width: 132px; min-height: 36px; font-size: var(--fs-sm); }
+
+  /* ---------- 辅助浮层 ---------- */
+  .app:not(.pixel-mode) .table-area > .riichi-assist { top: 5px; right: 6px; }
+  .app:not(.pixel-mode) .table-area > .discard-feedback { left: auto; right: 6px; top: auto; bottom: 62px; }
+  .app:not(.pixel-mode) .table-area > .table-caption.river-selection-count { left: 6px; bottom: 6px; }
+
+  /* ---------- 开局屏 ---------- */
+  .app:not(.pixel-mode) .lobby-screen { padding-left: 0; }
+  .app:not(.pixel-mode) .lobby-screen .lobby-main { justify-content: flex-start; gap: 6px; padding: 6px 12px 4px 56px; }
+  .app:not(.pixel-mode) .lobby-screen .lobby-eyebrow { display: none; }
+  .app:not(.pixel-mode) .lobby-screen .lobby-title h1 { margin-top: 0; font-size: 22px; }
+  .app:not(.pixel-mode) .lobby-screen .lobby-rack { gap: 6px; }
+  .app:not(.pixel-mode) .lobby-screen .rack-head { gap: 10px; }
+  .app:not(.pixel-mode) .lobby-screen .rack-tabs > button { min-height: 32px; padding: 0 9px; }
+  .app:not(.pixel-mode) .lobby-screen .rack-tiles { gap: 2px; padding: 12px 2px 0; }
+  .app:not(.pixel-mode) .lobby-screen .rack-tile { width: 62px; gap: 3px; }
+  .app:not(.pixel-mode) .lobby-screen .rack-tile-face { width: 40px; height: 56px; font-size: 21px; }
+  .app:not(.pixel-mode) .lobby-screen .rack-tile-name { font-size: 12px; white-space: nowrap; }
+  .app:not(.pixel-mode) .lobby-screen .rack-tile-meta { display: none; }
+  .app:not(.pixel-mode) .lobby-screen .mode-description { font-size: var(--fs-sm); }
+  .app:not(.pixel-mode) .lobby-screen .deal-bar { gap: 6px 12px; padding: 6px 12px 8px; }
+  .app:not(.pixel-mode) .lobby-screen .stepper-label,
+  .app:not(.pixel-mode) .lobby-screen .stepper-dots,
+  .app:not(.pixel-mode) .lobby-screen .deal-theme { display: none; }
+  .app:not(.pixel-mode) .lobby-screen .stepper-arrow { width: 30px; height: 36px; }
+  .app:not(.pixel-mode) .lobby-screen .deal-cta { gap: 6px; }
+  .app:not(.pixel-mode) .lobby-screen .deal-bar .start-button { min-height: 44px; padding: 0 16px; font-size: var(--fs-base); }
+  .app:not(.pixel-mode) .lobby-screen .deal-bar .resume-button { min-height: 44px; padding: 0 12px; }
+  .app:not(.pixel-mode) .lobby-screen .deal-bar .resume-button span { display: none; }
+
+  /* ---------- 纸页与整页视图：沿用手机版的紧凑抬头 ---------- */
+  .app:not(.pixel-mode) .dialog-header,
+  .app:not(.pixel-mode) .experience-header,
+  .app:not(.pixel-mode) .replay-header { padding: 8px 12px; gap: 10px; }
+  .app:not(.pixel-mode) .dialog-title,
+  .app:not(.pixel-mode) .experience-header h2,
+  .app:not(.pixel-mode) .replay-header h2 { margin: 2px 0 0; font-size: 21px; }
+  .app:not(.pixel-mode) .dialog-subtitle { display: none; }
+  .app:not(.pixel-mode) .dialog-body,
+  .app:not(.pixel-mode) .experience-content { padding: 8px 12px 12px; }
+  .app:not(.pixel-mode) .dialog-footer { padding: 6px 12px; gap: 8px; }
+  .app:not(.pixel-mode) .dialog-close,
+  .app:not(.pixel-mode) .experience-close,
+  .app:not(.pixel-mode) .replay-close { width: 44px; height: 44px; }
+  .app:not(.pixel-mode) .field { padding: 8px 0; gap: 12px; }
+  .app:not(.pixel-mode) .field-group { padding: 10px 0; }
+  .app:not(.pixel-mode) .theme-options { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .app:not(.pixel-mode) .rules-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}

@@ -1,38 +1,59 @@
-.table-area>.riichi-assist{position:absolute;top:18px;right:26px;z-index:3;display:flex;flex-direction:column;gap:6px;width:max-content;max-width:min(300px,calc(50% - 100px));max-height:calc(40% - 30px);padding:8px 10px;border:1px solid var(--border-color);border-radius:8px;background:color-mix(in srgb,var(--panel) 94%,transparent);color:var(--cream);box-shadow:0 5px 16px #0002;pointer-events:auto;overflow-y:auto;overscroll-behavior:contain;scroll-behavior:auto}
-.table-area>.riichi-assist>*{flex-shrink:0}
-.assist-summary{display:flex;align-items:center;justify-content:space-between;gap:16px;min-width:0;line-height:18px}
-.assist-summary>span{font-size:11px;color:var(--muted)}
-.assist-summary>strong{font-size:14px;font-weight:500;letter-spacing:1px;color:var(--gold);white-space:nowrap}
-.assist-wait-area{min-width:0}
-.assist-waits{display:flex;flex-wrap:wrap;align-items:center;gap:4px;list-style:none;padding:0;margin:0}
-.assist-waits>li{display:flex;align-items:center;gap:4px;flex-shrink:0;padding:1px 4px 1px 2px;border:1px solid var(--border-color);border-radius:5px;background:color-mix(in srgb,var(--surface) 62%,transparent)}
-.assist-waits .tile-portrait{--tile-width:23px}
-.assist-waits>li>span{display:flex;flex-direction:column;gap:2px}
-.assist-waits b{color:var(--cream);font-size:13px;font-weight:500;font-variant-numeric:tabular-nums;line-height:1.1}
-.assist-waits em{font-size:10px;line-height:1.1;font-style:normal;color:var(--muted);white-space:nowrap}
-.assist-waits .has-yaku em{color:var(--gold)}
-.assist-waits .is-exhausted{opacity:.44}
-.has-many-waits .assist-waits>li{gap:3px;padding:0 2px;border:0;background:transparent}
-.has-many-waits .assist-waits .tile-portrait{--tile-width:18px}
-.has-many-waits .assist-waits b{font-size:12px}
-.assist-status{display:flex;flex-direction:column;gap:3px;min-width:0;border-top:1px solid var(--border-color);padding-top:5px;line-height:18px}
-.assist-status>strong{font-size:13px;font-weight:600;color:var(--cream)}
-.assist-status.has-yaku>strong{color:var(--gold)}
-.assist-status>span{font-size:12px;color:#eab2a5}
-.assist-status>.regional-rule{font-size:13px;color:var(--cream)}
-.regional-waits>li{padding:0}
-.regional-waits>li>button{display:flex;align-items:center;gap:4px;padding:2px 4px 2px 2px;border:0;background:transparent;color:inherit;pointer-events:auto;text-align:left}
-.regional-waits>li>button>span{display:flex;flex-direction:column;gap:3px}
-.regional-waits .wait-ron em{color:var(--gold)}
-.regional-waits .wait-tsumo em{color:var(--cream)}
-.regional-waits .wait-insufficient em,.regional-waits .wait-blocked em{color:#eab2a5}
-.regional-waits button:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:4px}
-.assist-wait-detail{border-top:1px solid var(--border-color);padding-top:6px;font-size:12px;line-height:1.6;pointer-events:auto}
-.assist-wait-detail>strong{font-weight:500;color:var(--gold)}
-.assist-wait-detail>div{display:flex;gap:10px;color:var(--cream)}
-.assist-wait-detail p{margin:4px 0 0;color:var(--muted)}
-.table-tools .assist-quick{color:var(--muted);font-size:11px;gap:5px;padding:0 5px}
-.table-tools .assist-quick.is-on{color:var(--gold)}
-.assist-quick i{display:block;width:5px;height:5px;border-radius:50%;background:currentColor}
-@media(max-width:1100px){.table-area>.riichi-assist{top:14px;right:14px;max-height:calc(40% - 28px)}}
-@media(orientation:landscape) and (max-height:500px) and (max-width:1100px){.table-area>.riichi-assist{top:4px;right:5px;width:min(210px,34%);max-width:none;max-height:calc(100% - 100px);overflow-y:auto;gap:3px;padding:5px 7px}}
+/* ==========================================================================
+   雀境 · 听牌辅助
+   ========================================================================== */
+
+.table-area > .riichi-assist {
+  position: absolute; top: var(--s-5); right: var(--s-5); z-index: 3;
+  display: flex; flex-direction: column; gap: 8px;
+  width: max-content; max-width: min(300px, calc(50% - 100px)); max-height: calc(40% - 30px);
+  padding: 10px 12px; border: 1px solid var(--line-soft); border-radius: var(--r-md);
+  background: var(--glass-strong); backdrop-filter: blur(10px); box-shadow: var(--shadow-md);
+  color: var(--text); pointer-events: auto;
+  overflow-y: auto; overscroll-behavior: contain; scroll-behavior: auto;
+}
+.table-area > .riichi-assist > * { flex-shrink: 0; }
+
+.assist-summary { display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); min-width: 0; }
+.assist-summary > span { font-size: var(--fs-xs); color: var(--muted); }
+.assist-summary > strong { font-size: var(--fs-base); font-weight: 500; letter-spacing: .04em; color: var(--accent-text); white-space: nowrap; }
+
+.assist-wait-area { min-width: 0; }
+.assist-waits { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; list-style: none; padding: 0; margin: 0; }
+.assist-waits > li {
+  display: flex; align-items: center; gap: 4px; flex-shrink: 0; padding: 2px 6px 2px 3px;
+  border: 1px solid var(--line-soft); border-radius: var(--r-sm);
+  background: color-mix(in srgb, var(--surface) 62%, transparent);
+}
+.assist-waits .tile-portrait { --tile-w: 23px; }
+.assist-waits > li > span { display: flex; flex-direction: column; gap: 2px; }
+.assist-waits b { color: var(--text); font-size: var(--fs-sm); font-weight: 500; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.assist-waits em { font-size: var(--fs-xs); line-height: 1.1; font-style: normal; color: var(--muted); white-space: nowrap; }
+.assist-waits .has-yaku em { color: var(--accent-text); }
+.assist-waits .is-exhausted { opacity: .44; }
+.has-many-waits .assist-waits > li { gap: 3px; padding: 0 2px; border: 0; background: transparent; }
+.has-many-waits .assist-waits .tile-portrait { --tile-w: 18px; }
+.has-many-waits .assist-waits b { font-size: var(--fs-xs); }
+
+.assist-status { display: flex; flex-direction: column; gap: 3px; min-width: 0; border-top: 1px solid var(--line-soft); padding-top: 6px; }
+.assist-status > strong { font-size: var(--fs-sm); font-weight: 600; color: var(--text); }
+.assist-status.has-yaku > strong { color: var(--accent-text); }
+.assist-status > span { font-size: var(--fs-xs); color: color-mix(in srgb, var(--win) 62%, var(--text)); }
+.assist-status > .regional-rule { font-size: var(--fs-sm); color: var(--text); }
+.regional-waits > li { padding: 0; }
+.regional-waits > li > button {
+  display: flex; align-items: center; gap: 4px; padding: 3px 6px 3px 3px;
+  background: transparent; color: inherit; pointer-events: auto; text-align: left;
+}
+.regional-waits > li > button > span { display: flex; flex-direction: column; gap: 3px; }
+.regional-waits .wait-ron em { color: var(--accent-text); }
+.regional-waits .wait-tsumo em { color: var(--text); }
+.regional-waits .wait-insufficient em, .regional-waits .wait-blocked em { color: color-mix(in srgb, var(--win) 62%, var(--text)); }
+
+.assist-wait-detail { border-top: 1px solid var(--line-soft); padding-top: 6px; font-size: var(--fs-xs); line-height: var(--lh-loose); pointer-events: auto; }
+.assist-wait-detail > strong { font-weight: 500; color: var(--accent-text); }
+.assist-wait-detail > div { display: flex; gap: 10px; color: var(--text); }
+.assist-wait-detail p { margin: 4px 0 0; color: var(--muted); }
+
+@media (max-width: 1100px) {
+  .table-area > .riichi-assist { top: var(--s-4); right: var(--s-4); max-height: calc(40% - 28px); }
+}

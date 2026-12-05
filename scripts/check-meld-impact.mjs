@@ -58,9 +58,12 @@ export async function recordImpact(page,call,pixel,kind,grab,dir,kanForm='concea
     const ink=await read();
     if(!clip && ink?.planned) {
       const pos=ink.planned, halfMeld=(kind==='kan'?94:73)*(pixel ? .58 : 1);
-      clip={width:380,height:154,scale:1};
-      clip.x=Math.round((Math.min(ink.x-halfMeld,pos.left,...startBoxes.map(b=>b.left))+Math.max(ink.x+halfMeld,pos.right,...startBoxes.map(b=>b.right))-clip.width)/2);
-      clip.y=Math.round((Math.min(ink.y-39,pos.top,...startBoxes.map(b=>b.top))+Math.max(ink.y+21,pos.bottom,...startBoxes.map(b=>b.bottom))-clip.height)/2);
+      // The pocket can sit above a stacked added-kan tile; grow the frame to the union instead of cropping the pose.
+      const left=Math.min(ink.x-halfMeld,pos.left,...startBoxes.map(b=>b.left)), right=Math.max(ink.x+halfMeld,pos.right,...startBoxes.map(b=>b.right));
+      const top=Math.min(ink.y-39,pos.top,...startBoxes.map(b=>b.top)), bottom=Math.max(ink.y+21,pos.bottom,...startBoxes.map(b=>b.bottom));
+      clip={width:Math.max(380,Math.ceil(right-left)+2),height:Math.max(154,Math.ceil(bottom-top)+2),scale:1};
+      clip.x=Math.round((left+right-clip.width)/2);
+      clip.y=Math.round((top+bottom-clip.height)/2);
       assert.ok(startBoxes.every(b=>b.left>=clip.x && b.right<=clip.x+clip.width && b.top>=clip.y && b.bottom<=clip.y+clip.height),'complete starting pose is visible in the preview');
       prepared=!ink.on;
       for(const [raw,msHeld] of pending) frames.push([await cropQ90(page,raw,clip),msHeld]);

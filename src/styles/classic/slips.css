@@ -1,0 +1,466 @@
+/* ==========================================================================
+   雀境 · 案头纸笺（经典模式）
+   结算单 / 牌桌辅助浮层 / 和牌演出 / 吐司提示
+   --------------------------------------------------------------------------
+   约定：
+   1. 每条规则都以 .app:not(.pixel-mode) 开头并作用于后代，像素模式共用同一批
+      DOM 与组件，这里逐字节保持原样（不用 :where 降特异性，不用裸类名）。
+   2. 只引用 shell.css 里的纸墨变量，不在这里重新定义：
+      --paper 主纸(var(--panel))   --paper-2 次纸(var(--surface))
+      --ink 墨字(var(--text))       --ink-2 淡墨(var(--muted))
+      --hair 细线(var(--line-soft))  --hair-2 墨线(var(--line))
+      --seal 朱砂印(var(--win))      --seal-ink 印文(#fdf6ee)
+      --jade 青瓷(var(--accent))     --slip-shadow 纸笺投影
+      每处都带兜底值，shell.css 尚未接入时也不会退化成透明。
+   3. 纸笺不透出牌桌：不使用 backdrop-filter，也不使用半透明背景。
+   4. 手机横屏由 mobile.css 负责，桌面几何用 min-height 守卫让开。
+   ========================================================================== */
+
+/* ==========================================================================
+   一、结算单：从底部升起的一张纸
+   ========================================================================== */
+
+/* 结算单是桌面高度的「底部升起的账单」；≤500px 高的手机横屏留给 mobile.css。 */
+@media (min-height: 501px) {
+  /* 遮罩：只盖书签右侧，很淡，牌桌仍看得见 */
+  .app:not(.pixel-mode) .settlement-overlay {
+    inset: 0 0 0 var(--rail-w, 52px);
+    display: flex; align-items: flex-end; justify-content: center;
+    padding: 0;
+    background: color-mix(in srgb, var(--bg) 40%, transparent);
+    backdrop-filter: none;
+  }
+
+  /* 纸身：贴底、满宽、上圆角、顶部一条墨线 */
+  .app:not(.pixel-mode) .settlement-panel {
+    width: 100%; max-width: none;
+    max-height: min(76dvh, 720px);
+    border: 0; border-top: 2px solid var(--hair-2, var(--line));
+    border-radius: 22px 22px 0 0;
+    background: var(--paper, var(--panel));
+    box-shadow: 0 -22px 60px -28px rgb(46 38 24 / .5);
+    animation: classic-slip-rise .3s var(--ease-out) both;
+  }
+
+  /* 表头：衬线标题 + 表头下方的虚线「骑缝线」 */
+  .app:not(.pixel-mode) .settlement-header {
+    padding: 20px 32px 16px;
+    border-bottom: 1px dashed var(--hair-2, var(--line));
+    background: var(--paper, var(--panel));
+  }
+  .app:not(.pixel-mode) .settlement-kicker {
+    color: var(--ink-2, var(--muted));
+    font-size: var(--fs-xs); letter-spacing: .18em;
+  }
+  .app:not(.pixel-mode) .settlement-kicker i { background: var(--hair-2, var(--line)); }
+  .app:not(.pixel-mode) .settlement-header h2 {
+    font-family: var(--font-serif);
+    font-size: var(--fs-2xl);
+    letter-spacing: .16em;
+    color: var(--ink, var(--text));
+  }
+  .app:not(.pixel-mode) .settlement-header p {
+    color: var(--ink-2, var(--muted));
+    font-size: var(--fs-sm); line-height: 1.8;
+  }
+
+  /* 结果印：朱砂方印 */
+  .app:not(.pixel-mode) .settlement-outcome-mark {
+    width: 62px; height: 62px;
+    border: 0; border-radius: 8px;
+    background: var(--seal, var(--win));
+    color: var(--seal-ink, #fdf6ee);
+    box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--seal-ink, #fdf6ee) 32%, transparent);
+    transform: none;
+  }
+  .app:not(.pixel-mode) .settlement-outcome-mark.is-draw {
+    background: transparent;
+    border: 1px solid var(--hair-2, var(--line));
+    color: var(--ink-2, var(--muted));
+    box-shadow: none;
+  }
+
+  /* 正文区 */
+  .app:not(.pixel-mode) .settlement-scroll { padding: 20px 32px 22px; }
+  .app:not(.pixel-mode) .settlement-section-label > span {
+    font-weight: 600; letter-spacing: .1em; color: var(--ink, var(--text));
+  }
+  .app:not(.pixel-mode) .settlement-section-label small { color: var(--ink-2, var(--muted)); }
+
+  /* 和牌者：风牌是纸签，收益用青瓷 */
+  .app:not(.pixel-mode) .settlement-wind {
+    width: 50px; height: 56px;
+    border: 1px solid var(--hair-2, var(--line));
+    border-radius: 8px;
+    background: var(--paper-2, var(--surface));
+    color: var(--ink, var(--text));
+    box-shadow: none;
+  }
+  .app:not(.pixel-mode) .settlement-winner-identity h3 {
+    font-family: var(--font-serif);
+    letter-spacing: .06em;
+    color: var(--ink, var(--text));
+  }
+  .app:not(.pixel-mode) .settlement-winner-identity h3 small {
+    border-color: var(--hair-2, var(--line));
+    color: var(--ink-2, var(--muted));
+  }
+  .app:not(.pixel-mode) .settlement-winner-identity p { color: var(--ink-2, var(--muted)); }
+  .app:not(.pixel-mode) .settlement-winner-gain > span { color: var(--ink-2, var(--muted)); }
+  .app:not(.pixel-mode) .settlement-winner-gain > strong {
+    color: var(--jade, var(--accent));
+    font-variant-numeric: tabular-nums;
+  }
+  .app:not(.pixel-mode) .settlement-winner-gain > strong > small { color: var(--ink-2, var(--muted)); }
+
+  /* 和牌牌面：次纸一块 */
+  .app:not(.pixel-mode) .settlement-hand {
+    padding: 14px 16px 16px;
+    border: 1px solid var(--hair, var(--line-soft));
+    border-radius: 12px;
+    background: var(--paper-2, var(--surface));
+  }
+  .app:not(.pixel-mode) .settlement-melds { border-left-color: var(--hair-2, var(--line)); }
+  .app:not(.pixel-mode) .settlement-winning-tile > small,
+  .app:not(.pixel-mode) .settlement-meld > small { color: var(--jade, var(--accent)); }
+  .app:not(.pixel-mode) .settlement-indicators { border-bottom-color: var(--hair, var(--line-soft)); }
+
+  /* 计分区：役表用墨线分行 */
+  .app:not(.pixel-mode) .settlement-yaku li { border-bottom-color: var(--hair, var(--line-soft)); }
+  .app:not(.pixel-mode) .settlement-yaku .settlement-yaku-button > strong {
+    color: var(--jade, var(--accent));
+    font-variant-numeric: tabular-nums;
+  }
+  .app:not(.pixel-mode) .settlement-yaku .settlement-yaku-toggle { color: var(--ink-2, var(--muted)); }
+  .app:not(.pixel-mode) .settlement-scoring-explanation > button {
+    border-color: var(--hair-2, var(--line));
+    color: var(--ink-2, var(--muted));
+  }
+
+  /* 点数块：次纸 + 番数朱砂方印 */
+  .app:not(.pixel-mode) .settlement-value {
+    padding: 16px 18px;
+    border: 1px solid var(--hair, var(--line-soft));
+    border-radius: 12px;
+    background: var(--paper-2, var(--surface));
+  }
+  .app:not(.pixel-mode) .settlement-han-seal {
+    width: 88px; min-width: 88px; height: 88px;
+    border: 0; border-radius: 10px;
+    background: var(--seal, var(--win));
+    color: var(--seal-ink, #fdf6ee);
+    box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--seal-ink, #fdf6ee) 30%, transparent);
+  }
+  .app:not(.pixel-mode) .settlement-han-seal > strong { color: var(--seal-ink, #fdf6ee); }
+  .app:not(.pixel-mode) .settlement-han-seal > span {
+    color: color-mix(in srgb, var(--seal-ink, #fdf6ee) 84%, transparent);
+  }
+  .app:not(.pixel-mode) .settlement-han-seal > small {
+    color: color-mix(in srgb, var(--seal-ink, #fdf6ee) 72%, transparent);
+  }
+  .app:not(.pixel-mode) .settlement-value-copy > span { color: var(--jade, var(--accent)); }
+  .app:not(.pixel-mode) .settlement-value-copy > p { color: var(--ink, var(--text)); }
+  .app:not(.pixel-mode) .settlement-payments { border-top-color: var(--hair, var(--line-soft)); }
+  .app:not(.pixel-mode) .settlement-payments > div:not(.settlement-section-label) { color: var(--ink-2, var(--muted)); }
+  .app:not(.pixel-mode) .settlement-payments > div > strong { font-variant-numeric: tabular-nums; }
+  .app:not(.pixel-mode) .settlement-payments > div > span > small { color: var(--jade, var(--accent)); }
+
+  /* 多和牌切换：纸签，选中用青瓷 */
+  .app:not(.pixel-mode) .settlement-winner-tabs button {
+    border: 1px solid var(--hair, var(--line-soft));
+    border-radius: 10px;
+    background: var(--paper-2, var(--surface));
+  }
+  .app:not(.pixel-mode) .settlement-winner-tabs button.is-selected {
+    background: color-mix(in srgb, var(--jade, var(--accent)) 9%, var(--paper, var(--panel)));
+    border-color: var(--jade, var(--accent));
+    box-shadow: inset 0 -2px var(--jade, var(--accent));
+  }
+  .app:not(.pixel-mode) .settlement-winner-tabs button > b { color: var(--jade, var(--accent)); }
+  .app:not(.pixel-mode) .settlement-win-number { color: var(--ink-2, var(--muted)); font-variant-numeric: tabular-nums; }
+
+  /* 逐笔收支 */
+  .app:not(.pixel-mode) .settlement-transfers { border-top-color: var(--hair-2, var(--line)); }
+  .app:not(.pixel-mode) .settlement-transfers > summary::before { border-color: var(--jade, var(--accent)); }
+  .app:not(.pixel-mode) .settlement-transfers > summary:hover { color: var(--jade, var(--accent)); }
+  .app:not(.pixel-mode) .settlement-transfer-amount { color: var(--jade, var(--accent)); }
+  .app:not(.pixel-mode) .settlement-transfer-route > span:nth-child(2) { color: var(--ink-2, var(--muted)); }
+
+  /* 断局提示 */
+  .app:not(.pixel-mode) .settlement-draw-note {
+    border-left: 2px solid var(--hair-2, var(--line));
+    border-radius: 0 10px 10px 0;
+    background: var(--paper-2, var(--surface));
+  }
+
+  /* 四家得分：账表分栏，细线分隔，不做四张圆角卡 */
+  .app:not(.pixel-mode) .settlement-score-cards {
+    gap: 0;
+    margin-top: 10px;
+    border-top: 1px solid var(--hair-2, var(--line));
+  }
+  .app:not(.pixel-mode) .settlement-score-card {
+    padding: 12px 14px 10px;
+    border: 0; border-left: 1px solid var(--hair, var(--line-soft));
+    border-radius: 0;
+    background: transparent;
+  }
+  .app:not(.pixel-mode) .settlement-score-card:first-child { border-left: 0; }
+  .app:not(.pixel-mode) .settlement-score-card.is-you {
+    border-color: var(--hair, var(--line-soft));
+    background: color-mix(in srgb, var(--jade, var(--accent)) 7%, transparent);
+  }
+  .app:not(.pixel-mode) .settlement-score-card.is-first {
+    border-color: var(--hair, var(--line-soft));
+    background: color-mix(in srgb, var(--seal, var(--win)) 7%, transparent);
+  }
+  .app:not(.pixel-mode) .settlement-seat-mark {
+    background: var(--paper-2, var(--surface));
+    border: 1px solid var(--hair, var(--line-soft));
+    color: var(--ink-2, var(--muted));
+  }
+  .app:not(.pixel-mode) .settlement-score-before > span,
+  .app:not(.pixel-mode) .settlement-score-after > span { color: var(--ink-2, var(--muted)); }
+  .app:not(.pixel-mode) .settlement-score-after { border-top-color: var(--hair, var(--line-soft)); }
+  .app:not(.pixel-mode) .settlement-score-change { font-variant-numeric: tabular-nums; }
+  .app:not(.pixel-mode) .settlement-ready.is-ready { color: var(--jade, var(--accent)); }
+  .app:not(.pixel-mode) .settlement-final-points > strong { color: var(--ink, var(--text)); }
+
+  /* 增减值：青瓷为得，危险色为失 */
+  .app:not(.pixel-mode) .settlement-panel .is-gain { color: var(--jade, var(--accent)); }
+  .app:not(.pixel-mode) .settlement-panel .is-loss { color: var(--danger); }
+  .app:not(.pixel-mode) .settlement-panel .is-even { color: var(--ink-2, var(--muted)); }
+
+  /* 底部按钮条：贴底的一条纸带 */
+  .app:not(.pixel-mode) .settlement-footer {
+    padding: 14px 32px;
+    border-top: 1px solid var(--hair-2, var(--line));
+    background: var(--paper-2, var(--surface));
+    box-shadow: none;
+  }
+  .app:not(.pixel-mode) .settlement-footer-secondary > button { color: var(--ink-2, var(--muted)); }
+  .app:not(.pixel-mode) .settlement-footer-secondary > button:hover { color: var(--jade, var(--accent)); }
+  .app:not(.pixel-mode) .settlement-skip {
+    border: 1px solid var(--hair-2, var(--line));
+    border-radius: 8px;
+    background: transparent;
+    color: var(--ink, var(--text));
+  }
+  .app:not(.pixel-mode) .settlement-skip kbd {
+    border-color: var(--hair-2, var(--line));
+    color: var(--ink-2, var(--muted));
+  }
+  .app:not(.pixel-mode) .settlement-next {
+    border-radius: 10px;
+    background: var(--jade, var(--accent));
+    color: var(--on-accent, var(--paper, var(--panel)));
+    border-color: color-mix(in srgb, var(--jade, var(--accent)) 76%, black);
+    box-shadow: none;
+  }
+  .app:not(.pixel-mode) .settlement-panel button:focus-visible {
+    outline: 2px solid var(--jade, var(--accent));
+    outline-offset: 3px;
+  }
+}
+
+/* 结算单入场：自下方平移 28px 并淡入 */
+@keyframes classic-slip-rise {
+  from { opacity: 0; transform: translateY(28px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ==========================================================================
+   二、牌桌上的辅助浮层：一张张小纸笺
+   （只改外观：纸面、墨线、圆角、投影、字号；位置一律不动）
+   ========================================================================== */
+
+/* 听牌 / 和牌资格提示 */
+.app:not(.pixel-mode) .riichi-assist {
+  border: 1px solid var(--hair-2, var(--line));
+  border-radius: 12px;
+  background: var(--paper, var(--panel));
+  box-shadow: var(--slip-shadow, 0 12px 30px -16px rgb(46 38 24 / .4));
+  backdrop-filter: none;
+  color: var(--ink, var(--text));
+}
+.app:not(.pixel-mode) .assist-summary > span { color: var(--ink-2, var(--muted)); }
+.app:not(.pixel-mode) .assist-summary > strong {
+  font-family: var(--font-serif);
+  color: var(--accent-text);
+  letter-spacing: .06em;
+}
+.app:not(.pixel-mode) .assist-status { border-top-color: var(--hair, var(--line-soft)); }
+.app:not(.pixel-mode) .assist-waits > li {
+  border: 1px solid var(--hair, var(--line-soft));
+  border-radius: 8px;
+  background: var(--paper-2, var(--surface));
+}
+.app:not(.pixel-mode) .assist-waits b { color: var(--ink, var(--text)); font-variant-numeric: tabular-nums; }
+.app:not(.pixel-mode) .assist-wait-detail { border-top-color: var(--hair, var(--line-soft)); }
+
+/* 弃牌提示 */
+.app:not(.pixel-mode) .discard-feedback {
+  border: 1px solid var(--hair-2, var(--line));
+  border-radius: 12px;
+  background: var(--paper, var(--panel));
+  box-shadow: var(--slip-shadow, 0 12px 30px -16px rgb(46 38 24 / .4));
+  backdrop-filter: none;
+  color: var(--ink, var(--text));
+}
+.app:not(.pixel-mode) .discard-feedback strong { color: var(--ink-2, var(--muted)); }
+.app:not(.pixel-mode) .discard-feedback > div > span {
+  font-family: var(--font-serif);
+  color: var(--accent-text);
+}
+
+/* 可和 / 被振听的操作提示 */
+.app:not(.pixel-mode) .response-feedback {
+  padding: 8px 11px;
+  border: 1px solid var(--hair, var(--line-soft));
+  border-radius: 10px;
+  background: var(--paper, var(--panel));
+  box-shadow: var(--slip-shadow, 0 12px 30px -16px rgb(46 38 24 / .4));
+  color: var(--ink, var(--text));
+}
+.app:not(.pixel-mode) .response-feedback > strong,
+.app:not(.pixel-mode) .response-feedback-heading > strong { color: var(--accent-text); }
+.app:not(.pixel-mode) .response-feedback-heading > span { color: var(--ink-2, var(--muted)); }
+.app:not(.pixel-mode) .response-feedback-blocked .response-feedback-heading > span { color: var(--danger); }
+.app:not(.pixel-mode) .response-feedback p { color: var(--ink, var(--text)); }
+.app:not(.pixel-mode) .response-help { color: var(--accent-text); }
+
+/* 牌桌上的花牌浮层 */
+.app:not(.pixel-mode) .seat-flowers {
+  border: 1px solid var(--hair-2, var(--line));
+  border-radius: 10px;
+  background: var(--paper, var(--panel));
+  box-shadow: var(--slip-shadow, 0 10px 24px -14px rgb(46 38 24 / .36));
+}
+.app:not(.pixel-mode) .seat-flowers .seat-flowers-owner {
+  border: 1px solid var(--accent-line);
+  border-radius: 6px;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+/* ==========================================================================
+   三、和牌反馈与演出：纸笺 + 朱砂印
+   （不改动 .win-feedback / .win-celebration 的定位）
+   ========================================================================== */
+
+.app:not(.pixel-mode) .win-feedback {
+  color: var(--ink, var(--text));
+}
+.app:not(.pixel-mode) .win-feedback-card {
+  padding: 18px 22px 12px;
+  border: 1px solid var(--hair-2, var(--line));
+  border-radius: 14px;
+  background: var(--paper, var(--panel));
+  box-shadow: var(--slip-shadow, 0 14px 34px -16px rgb(46 38 24 / .42));
+  backdrop-filter: none;
+}
+/* 纸笺不需要辉光与扫光 */
+.app:not(.pixel-mode) .win-feedback-glow,
+.app:not(.pixel-mode) .win-feedback-sweep { display: none; }
+.app:not(.pixel-mode) .win-feedback-caption {
+  color: var(--ink-2, var(--muted));
+  letter-spacing: .3em;
+}
+.app:not(.pixel-mode) .win-feedback-heading h2 {
+  font-family: var(--font-serif);
+  color: var(--seal, var(--win));
+  text-shadow: none;
+}
+.app:not(.pixel-mode) .win-feedback-seal {
+  width: 40px; height: 46px;
+  border-radius: 6px;
+  background: var(--seal, var(--win));
+  color: var(--seal-ink, #fdf6ee);
+  box-shadow: none;
+}
+.app:not(.pixel-mode) .win-feedback-rule { color: var(--ink-2, var(--muted)); }
+.app:not(.pixel-mode) .win-feedback-winners { border-top-color: var(--hair, var(--line-soft)); }
+.app:not(.pixel-mode) .win-feedback-wind {
+  border-color: var(--hair-2, var(--line));
+  color: var(--ink-2, var(--muted));
+}
+.app:not(.pixel-mode) .win-feedback-gain {
+  color: var(--jade, var(--accent));
+  font-variant-numeric: tabular-nums;
+}
+.app:not(.pixel-mode) .win-feedback-gain small { color: var(--ink-2, var(--muted)); }
+.app:not(.pixel-mode) .win-feedback-dismiss {
+  border-radius: 8px;
+  color: var(--ink-2, var(--muted));
+}
+.app:not(.pixel-mode) .win-feedback-dismiss:hover {
+  background: var(--paper-2, var(--surface));
+  color: var(--ink, var(--text));
+}
+
+/* 大牌演出：一张压在桌面上的纸笺 */
+.app:not(.pixel-mode) .win-celebration {
+  background: color-mix(in srgb, var(--bg) 46%, transparent);
+}
+.app:not(.pixel-mode) .celebration-halo { display: none; }
+.app:not(.pixel-mode) .celebration-copy {
+  padding: 26px 44px;
+  border: 1px solid var(--hair-2, var(--line));
+  border-radius: 14px;
+  background: var(--paper, var(--panel));
+  box-shadow: var(--slip-shadow, 0 18px 44px -18px rgb(46 38 24 / .45));
+  text-shadow: none;
+}
+.app:not(.pixel-mode) .celebration-eyebrow {
+  color: var(--ink-2, var(--muted));
+  letter-spacing: .5em;
+}
+.app:not(.pixel-mode) .celebration-copy h2 {
+  color: var(--seal, var(--win));
+  filter: none;
+}
+.app:not(.pixel-mode) .celebration-copy p { color: var(--ink, var(--text)); }
+.app:not(.pixel-mode) .celebration-line { background: var(--hair-2, var(--line)); }
+.app:not(.pixel-mode) .effect-skip {
+  border: 1px solid var(--hair-2, var(--line));
+  border-radius: 8px;
+  background: var(--paper, var(--panel));
+  color: var(--ink, var(--text));
+}
+.app:not(.pixel-mode) .effect-skip:hover { border-color: var(--jade, var(--accent)); color: var(--jade, var(--accent)); }
+
+/* ==========================================================================
+   四、吐司与提示气泡
+   ========================================================================== */
+
+/* 吐司：纸笺，浮在底部指令簇之上 */
+.app:not(.pixel-mode) .toast {
+  bottom: 96px;
+  padding: 11px 18px;
+  border: 1px solid var(--hair-2, var(--line));
+  border-radius: 12px;
+  background: var(--paper, var(--panel));
+  box-shadow: var(--slip-shadow, 0 12px 30px -16px rgb(46 38 24 / .4));
+  backdrop-filter: none;
+  color: var(--ink, var(--text));
+}
+
+/* 提示气泡 */
+.app:not(.pixel-mode) .hint-bubble {
+  padding: 7px 11px;
+  border: 1px solid var(--hair-2, var(--line));
+  border-radius: 10px;
+  background: var(--paper, var(--panel));
+  box-shadow: var(--slip-shadow, 0 10px 24px -14px rgb(46 38 24 / .36));
+  color: var(--ink, var(--text));
+}
+
+/* 副露来源提示：只改表面，定位、pointer-events 与盒模型一律保持原样
+   —— 它的外框会进入 placeMeldCall 的避让列表，改尺寸会挪动回归脚本量的吃碰杠位置。 */
+.app:not(.pixel-mode) .meld-source-hint {
+  border: 1px solid var(--hair-2, var(--line));
+  border-radius: 10px;
+  background: var(--paper, var(--panel));
+  box-shadow: var(--slip-shadow, 0 10px 24px -14px rgb(46 38 24 / .36));
+  color: var(--ink, var(--text));
+}

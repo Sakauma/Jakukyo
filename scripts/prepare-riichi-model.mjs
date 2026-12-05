@@ -19,6 +19,24 @@ async function writeAtomic(destination, bytes) {
   const temporary = `${destination}.tmp-${process.pid}`;
   await writeFile(temporary, bytes); await rename(temporary, destination);
 }
+const MIRROR_HOST = 'hf-mirror.com';
+// The pinned publisher URL first, then the same path on the verified mirror host.
+function downloadUrls(url) {
+  const primary = new URL(url); const urls = [primary.href];
+  if (primary.hostname === 'huggingface.co') { const mirror = new URL(primary.href); mirror.hostname = MIRROR_HOST; urls.push(mirror.href); }
+  return urls;
+}
+// Tries each candidate once; a network error, timeout or non-2xx status moves to the next.
+async function download(urls, dispatcher) {
+  for (const url of urls) {
+    try {
+      const response = await fetch(url, { dispatcher, signal: AbortSignal.timeout(60000) });
+      if (!response.ok) { try { await response.body?.cancel(); } catch {} continue; }
+      return Buffer.from(await response.arrayBuffer());
+    } catch {}
+  }
+  throw new Error('Riichi model download failed.');
+}
 const started = performance.now();
 verify(await readFile(join(modelDirectory, 'graph.onnx')), source.graph);
 const cacheDirectory = join(root, '.cache/models');
@@ -29,12 +47,9 @@ try { checkpoint = await readFile(cachePath); } catch (error) { if (error.code !
 let downloaded = false;
 if (!checkpoint || checkpoint.length !== source.weights.bytes || hash(checkpoint) !== source.weights.sha256) {
   const dispatcher = new EnvHttpProxyAgent();
-  try {
-    const response = await fetch(source.weights.url, { dispatcher, signal: AbortSignal.timeout(60000) });
-    if (!response.ok) throw new Error('Riichi model download failed.');
-    checkpoint = Buffer.from(await response.arrayBuffer()); verify(checkpoint, source.weights);
-    await writeAtomic(cachePath, checkpoint); downloaded = true;
-  } finally { await dispatcher.close(); }
+  try { checkpoint = await download(downloadUrls(source.weights.url), dispatcher); } finally { await dispatcher.close(); }
+  verify(checkpoint, source.weights);
+  await writeAtomic(cachePath, checkpoint); downloaded = true;
 }
 verify(checkpoint, source.weights);
 const weights = Buffer.alloc(source.deployment.bytes);

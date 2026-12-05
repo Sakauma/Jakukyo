@@ -6,6 +6,7 @@ import { getMode } from '../game/catalog';
 import { meldReadingOrder } from '../game/meldView';
 import { TilePortrait } from '../table/TilePortrait';
 import { tileName } from '../table/tileTextures';
+import { themeVariables } from '../table/themes';
 import type { TableTheme } from '../table/themes';
 import { presentedNumber, useSettlementPresentation } from './useSettlementPresentation';
 import { displayScoringText, displayYakuName } from '../presentation/scoringText';
@@ -230,7 +231,7 @@ function SettlementContent({ snapshot, theme, result, reducedMotion = false, onN
   const history = mode.startsWith('sichuan') && (result.winners.length > 1 || result.kind === 'draw');
   const presentationKey = `${selected}:${winner?.playerId ?? ''}`;
   const presentation = useSettlementPresentation(presentationKey, winner?.yaku.length ?? 0, !reducedMotion && !isMatch && !!winner && !history && !isDraw);
-  const themeVariables = { '--surface': theme.ui.surface, '--panel': theme.ui.panel, '--raised': theme.ui.raised, '--cream': theme.ui.text, '--muted': theme.ui.muted, '--gold': theme.ui.accent, '--border-color': theme.ui.border, '--felt': theme.felt } as CSSProperties;
+  const variables = themeVariables(theme);
 
   useEffect(() => {
     const previous = document.activeElement;
@@ -247,7 +248,7 @@ function SettlementContent({ snapshot, theme, result, reducedMotion = false, onN
     else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
   }
 
-  return <div className="settlement-overlay" style={themeVariables}>
+  return <div className="settlement-overlay" style={variables}>
     <section className={`settlement-panel ${presentation.complete ? 'presentation-complete' : 'presentation-playing'}`} role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1} ref={panelRef} onKeyDown={keepFocus}>
       <header className="settlement-header"><div><div className="settlement-kicker">{snapshot.modeName ?? getMode(snapshot.mode).name} <i /> {isMatch ? '对局结算' : `${snapshot.round.wind}${snapshot.round.hand}局`}</div><h2 id={titleId}>{displayScoringText(result.title, mode, playerNames)}</h2><p>{displayScoringText(result.description, mode, playerNames)}</p></div><span className={`settlement-outcome-mark ${isDraw ? 'is-draw' : ''}`} aria-hidden="true">{isMatch ? '终' : result.kind === 'abort' ? '止' : result.kind === 'draw' ? '流' : '和'}</span></header>
 
@@ -259,7 +260,7 @@ function SettlementContent({ snapshot, theme, result, reducedMotion = false, onN
 
       </div>
 
-      <footer className="settlement-footer"><div className="settlement-footer-secondary"><button type="button" onClick={onExport}>导出牌谱</button><button type="button" onClick={onLobby}>返回大厅</button></div><div className="settlement-footer-actions">{!isMatch && winner && !history && !isDraw && <button type="button" className="settlement-skip" onClick={presentation.skip} disabled={presentation.complete}>{presentation.complete ? '明细已展示' : '跳过动画'}{!presentation.complete && <kbd>Esc</kbd>}</button>}<button type="button" className="settlement-next" disabled={!isMatch && !next} onClick={isMatch ? onRestart : onNext}>{isMatch ? '再开一场' : next?.label ?? '继续下一局'}<Arrow /></button></div></footer>
+      <footer className="settlement-footer"><div className="settlement-footer-secondary"><button type="button" className="btn btn-ghost btn-sm" onClick={onExport}>导出牌谱</button><button type="button" className="btn btn-ghost btn-sm" onClick={onLobby}>返回大厅</button></div><div className="settlement-footer-actions">{!isMatch && winner && !history && !isDraw && <button type="button" className="btn btn-quiet settlement-skip" onClick={presentation.skip} disabled={presentation.complete}>{presentation.complete ? '明细已展示' : '跳过动画'}{!presentation.complete && <kbd>Esc</kbd>}</button>}<button type="button" className="btn btn-primary btn-lg settlement-next" disabled={!isMatch && !next} onClick={isMatch ? onRestart : onNext}>{isMatch ? '再开一场' : next?.label ?? '继续下一局'}<Arrow /></button></div></footer>
     </section>
   </div>;
 }

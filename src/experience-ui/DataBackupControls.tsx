@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { SavedGame } from '../game/types';
 import { exportFullBackup, FullBackupRestoreError, MAX_FULL_BACKUP_BYTES, parseFullBackup, restoreFullBackup } from '../records/backup';
 import { ExperienceDialog } from './ExperienceDialog';
+import { Icon } from '../ui/Icon';
 import './dataBackup.css';
 
 interface BackupControlsProps {
@@ -77,14 +78,14 @@ export function DataBackupControls({ prepareExport, onRestored, onRecoveryRequir
 
   return <section className="data-backup" aria-label="完整数据备份">
     <h3>数据备份</h3>
-    <div className="data-backup-actions"><button type="button" disabled={busy} onClick={exportData}>备份全部数据</button><button type="button" disabled={busy} onClick={() => file.current?.click()}>{busy ? '正在读取…' : '恢复备份'}</button></div>
+    <div className="data-backup-actions"><button type="button" className="btn btn-quiet btn-sm" disabled={busy} onClick={exportData}><Icon name="download" size={15} />备份全部数据</button><button type="button" className="btn btn-quiet btn-sm" disabled={busy} onClick={() => file.current?.click()}><Icon name="upload" size={15} />{busy ? '正在读取…' : '恢复备份'}</button></div>
     <input ref={file} type="file" className="data-backup-file" accept="application/json,.json" aria-label="选择雀境完整备份" onChange={event => { void selectFile(event.target.files?.[0]); }} />
     {notice && <p role="status">{notice}</p>}
     {candidate && <div className="data-backup-confirm">
       <strong>恢复这份备份？</strong>
       <dl><div><dt>备份时间</dt><dd>{new Date(candidate.summary.createdAt).toLocaleString('zh-CN')}</dd></div><div><dt>牌谱</dt><dd>{candidate.summary.recordCount} 场 · 收藏 {candidate.summary.favoriteCount} 场</dd></div><div><dt>累计战绩</dt><dd>{candidate.summary.settledHands} 局</dd></div><div><dt>当前对局</dt><dd>{candidate.summary.hasCurrentGame ? '包含' : '无'}</dd></div><div><dt>游戏设置</dt><dd>{candidate.summary.hasPreferences ? '包含' : '无'}</dd></div></dl>
       <p>恢复会替换本机的对局、设置、牌谱和战绩，然后重新加载游戏。</p>
-      <div className="data-backup-actions"><button className="data-backup-primary" type="button" onClick={restoreData}>恢复并重载</button><button type="button" onClick={() => setCandidate(null)}>取消</button></div>
+      <div className="data-backup-actions"><button className="btn btn-primary btn-sm" type="button" onClick={restoreData}>恢复并重载</button><button type="button" className="btn btn-ghost btn-sm" onClick={() => setCandidate(null)}>取消</button></div>
     </div>}
   </section>;
 }
@@ -97,6 +98,6 @@ export function DataRecoveryDialog({ backupText, onRestored }: { backupText: str
     onRestored();
   }
   return <div className="data-recovery-dialog"><ExperienceDialog title="数据恢复需要处理" onClose={() => {}} dismissible={false}>
-    <div className="data-recovery-content"><p>本地写入与回滚都未完成。游戏已暂停保存，请下载原数据的完整副本，或重试恢复原数据。</p><div className="data-backup-actions"><button type="button" onClick={() => downloadBackup(backupText, true)}>下载恢复副本</button><button type="button" onClick={retry}>重试恢复原数据</button></div>{notice && <p role="alert">{notice}</p>}</div>
+    <div className="data-recovery-content"><p>本地写入与回滚都未完成。游戏已暂停保存，请下载原数据的完整副本，或重试恢复原数据。</p><div className="data-backup-actions"><button type="button" className="btn btn-quiet" onClick={() => downloadBackup(backupText, true)}><Icon name="download" size={15} />下载恢复副本</button><button type="button" className="btn btn-primary" onClick={retry}>重试恢复原数据</button></div>{notice && <p role="alert">{notice}</p>}</div>
   </ExperienceDialog></div>;
 }

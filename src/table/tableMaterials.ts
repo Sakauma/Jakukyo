@@ -2,10 +2,16 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import type { TableTheme } from './themes';
 import { themeArtKey } from './themes';
-import { contactTexture, pixelBackTexture, tileSurface } from './tileTextures';
+import { contactTexture, feltShadeTexture, pixelBackTexture, tileSurface } from './tileTextures';
+import { BACK_CAP_U, BACK_CAP_V0, BACK_SEAM_V, tileBackSurface, tileFaceSurface } from './tileFace';
+
+/** The front plane of the face and the far end of the coloured layer. */
+const TILE_FRONT = .185, TILE_BACK = -.21;
+/** Two plates: an ivory face plate close to half the tile, then the coloured layer behind it. */
+const BODY_DEPTH = .19, BACK_DEPTH = .235, BACK_WIDTH = .534, BACK_HEIGHT = .744, BACK_RADIUS = .03;
 
 /** Two draw groups: the continuous engraved front and all five ivory sides. */
-function createTileBody(original: THREE.BufferGeometry) {
+function createTileBody(original: THREE.BufferGeometry, offset: number) {
   const geometry = new THREE.BufferGeometry();
   const front = original.groups[4], others = original.groups.filter((_, index) => index !== 4);
   const groups = [front, ...others];
@@ -20,14 +26,48 @@ function createTileBody(original: THREE.BufferGeometry) {
   }
   geometry.addGroup(0, front.count, 1);
   geometry.addGroup(front.count, original.getAttribute('position').count - front.count, 0);
-  geometry.translate(0, 0, .035); geometry.computeBoundingSphere(); original.dispose();
+  geometry.translate(0, 0, offset); geometry.computeBoundingSphere(); original.dispose();
   return geometry;
 }
 
-export const tileBody = createTileBody(new RoundedBoxGeometry(.55, .77, .30, 3, .045));
-export const tileBack = new RoundedBoxGeometry(.548, .768, .14, 3, .036);
-tileBack.clearGroups(); tileBack.translate(0, 0, -.14);
-export const pixelTileBody = createTileBody(new THREE.BoxGeometry(.55, .77, .30).toNonIndexed());
+/**
+ * The back layer carries one texture: the motif panel lands on the rear cap
+ * and a plain band wraps the four sides, with the seam hairline at the front
+ * edge of that band. Both zones live in the same canvas, so the layer keeps
+ * drawing in a single call.
+ */
+function createTileBack() {
+  const geometry = new RoundedBoxGeometry(BACK_WIDTH, BACK_HEIGHT, BACK_DEPTH, 3, BACK_RADIUS);
+  geometry.translate(0, 0, TILE_BACK + BACK_DEPTH / 2);
+  geometry.clearGroups();
+  const position = geometry.getAttribute('position'), uv = geometry.getAttribute('uv');
+  const perFace = position.count / 6;
+  const capHalfWidth = BACK_WIDTH / 2 - BACK_RADIUS, capHalfHeight = BACK_HEIGHT / 2 - BACK_RADIUS;
+  for (let index = 0; index < position.count; index += 3) {
+    const face = Math.floor(index / perFace);
+    for (let corner = 0; corner < 3; corner++) {
+      const vertex = index + corner;
+      const x = position.getX(vertex), y = position.getY(vertex), z = position.getZ(vertex);
+      if (face === 5) {
+        const across = Math.min(Math.max((x + capHalfWidth) / (2 * capHalfWidth), 0), 1);
+        const up = Math.min(Math.max((y + capHalfHeight) / (2 * capHalfHeight), 0), 1);
+        uv.setXY(vertex, across * BACK_CAP_U, BACK_CAP_V0 + up * (1 - BACK_CAP_V0));
+      } else if (face === 4) {
+        uv.setXY(vertex, .5, .12);
+      } else {
+        const along = face < 2 ? (y + BACK_HEIGHT / 2) / BACK_HEIGHT : (x + BACK_WIDTH / 2) / BACK_WIDTH;
+        const depth = Math.min(Math.max((z - TILE_BACK) / BACK_DEPTH, 0), 1) * BACK_SEAM_V;
+        uv.setXY(vertex, along, depth);
+      }
+    }
+  }
+  uv.needsUpdate = true; geometry.computeBoundingSphere();
+  return geometry;
+}
+
+export const tileBody = createTileBody(new RoundedBoxGeometry(.55, .77, BODY_DEPTH, 3, .055), TILE_FRONT - BODY_DEPTH / 2);
+export const tileBack = createTileBack();
+export const pixelTileBody = createTileBody(new THREE.BoxGeometry(.55, .77, .30).toNonIndexed(), .035);
 export const pixelTileBack = new THREE.BoxGeometry(.548, .768, .14);
 pixelTileBack.clearGroups(); pixelTileBack.addGroup(0, 30, 0); pixelTileBack.addGroup(30, 6, 1); pixelTileBack.translate(0, 0, -.14);
 export const contactPlane = new THREE.PlaneGeometry(1, 1);
@@ -55,14 +95,24 @@ export const latestDiscardMarkerBorder = new THREE.MeshBasicMaterial({ color: '#
 export const latestDiscardMarkerFill = new THREE.MeshBasicMaterial({ color: '#a3f2e4', toneMapped: false });
 export const handHitGeometry = new THREE.BoxGeometry(1, 1, 1);
 export const handHitMaterial = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, colorWrite: false, depthWrite: false });
-export const tableBody = new RoundedBoxGeometry(14.15, .72, 13.55, 3, .19);
+export const tableBody = new RoundedBoxGeometry(14.46, .72, 14, 3, .19);
 export const tableInlay = new RoundedBoxGeometry(13.56, .14, 12.96, 3, .075);
 export const FELT_HALF_X=6.68, FELT_HALF_Z=6.38;
 export const tableFelt = new RoundedBoxGeometry(2*FELT_HALF_X, .12, 2*FELT_HALF_Z, 3, .055);
-export const longRail = new RoundedBoxGeometry(13.7, .3, .37, 3, .11);
-export const shortRail = new RoundedBoxGeometry(12.93, .3, .37, 3, .11);
+/** The frame: wider and taller than the old rails, so it reads as a board, not a trim. */
+export const RAIL_X = 6.915, RAIL_Z = 6.685, RAIL_Y = .045, RAIL_TOP = RAIL_Y + .2;
+export const longRail = new RoundedBoxGeometry(14.2, .4, .56, 3, .12);
+export const shortRail = new RoundedBoxGeometry(13.4, .4, .56, 3, .12);
+/** A brass line let into the top of each rail, on the felt side. */
+export const longRailInlay = new THREE.BoxGeometry(13.3, .014, .05);
+export const shortRailInlay = new THREE.BoxGeometry(12.75, .014, .05);
 export const centerBase = new RoundedBoxGeometry(2.58, .2, 2.58, 3, .07);
-for (const geometry of [tableBody, tableInlay, tableFelt, longRail, shortRail, centerBase]) geometry.clearGroups();
+/** Brass brackets that finish the four rail joints. */
+export const cornerCap = new RoundedBoxGeometry(.66, .43, .66, 3, .1);
+for (const geometry of [tableBody, tableInlay, tableFelt, longRail, shortRail, longRailInlay, shortRailInlay, centerBase, cornerCap]) geometry.clearGroups();
+/** Contact darkening where the cloth meets the rails, drawn without a light pass. */
+export const feltShade = new THREE.PlaneGeometry(2 * FELT_HALF_X, 2 * FELT_HALF_Z);
+export const feltShadeMaterial = new THREE.MeshBasicMaterial({ map: feltShadeTexture(), transparent: true, depthWrite: false, toneMapped: false });
 
 type BodyMaterial = THREE.MeshPhysicalMaterial | THREE.MeshLambertMaterial;
 const palettes = new Map<string, { ivory: BodyMaterial; back: BodyMaterial; selected: BodyMaterial; marker: THREE.MeshBasicMaterial }>();
@@ -115,12 +165,21 @@ export function tileMaterials(theme: TableTheme, code?: string, faded = false, r
   if (!palettes.has(key)) {
     // Both long ivory stripes (wall and closed opponent rack) recede.
     // The dora face and all revealed/owned hands keep their reading contrast.
-    const edge=quietRim ? new THREE.Color(theme.tileFace).lerp(new THREE.Color(theme.tileBack),theme.pixel ? .48 : .42) : theme.tileFace;
+    // The glaze carries the brightness: the body is fired a shade below paper
+    // white, so a lamp's reflection can read on it instead of clipping.
+    const edge = quietRim ? new THREE.Color(theme.tileFace).lerp(new THREE.Color(theme.tileBack), theme.pixel ? .48 : .42) : new THREE.Color(theme.boneFace ?? theme.tileFace);
+    if (!theme.pixel) edge.multiplyScalar(.67);
     const ivory = theme.pixel ? new THREE.MeshLambertMaterial({ color: faded ? '#cdc8b7' : edge }) : new THREE.MeshPhysicalMaterial({
-      color: faded ? river ? '#efede5' : '#c8c4b7' : edge, roughness: quietRim ? .68 : .27, metalness: 0,
-      clearcoat: quietRim ? .10 : .48, clearcoatRoughness: .2, ior: 1.48, envMapIntensity: quietRim ? .42 : .72,
+      color: faded ? river ? '#efede5' : '#c8c4b7' : edge, roughness: quietRim ? .6 : .26, metalness: 0,
+      clearcoat: quietRim ? .3 : 1, clearcoatRoughness: quietRim ? .3 : .06, ior: 1.5, envMapIntensity: quietRim ? .5 : 1.3,
     });
-    const back = theme.pixel ? new THREE.MeshLambertMaterial({ color: theme.tileBack }) : new THREE.MeshPhysicalMaterial({ color: theme.tileBack, roughness: .3, metalness: 0, clearcoat: .5, clearcoatRoughness: .23, ior: 1.46, envMapIntensity: .65 });
+    // The colour layer is glazed, not painted: it carries its own relief, so the
+    // lamp picks out the weave and the motif instead of a flat dark block.
+    const print = theme.pixel ? null : tileBackSurface(theme);
+    const back = theme.pixel ? new THREE.MeshLambertMaterial({ color: theme.tileBack }) : new THREE.MeshPhysicalMaterial({
+      map: print!.map, bumpMap: print!.bump, bumpScale: .03, color: '#ffffff', roughness: .36, metalness: 0,
+      clearcoat: 1, clearcoatRoughness: .12, ior: 1.45, envMapIntensity: 1.1,
+    });
     const selected = back.clone(); selected.color.set(theme.trim);
     const marker = new THREE.MeshBasicMaterial({ color: theme.ui.accent, transparent: true, opacity: .78, depthWrite: false });
     palettes.set(key, { ivory, back, selected, marker });
@@ -130,15 +189,17 @@ export function tileMaterials(theme: TableTheme, code?: string, faded = false, r
   if (code) {
     const faceKey = `${key}:${code}${theme.pixel && river ? ':' + readTurns : ''}`;
     if (!faces.has(faceKey)) {
-      const surface = tileSurface(code, theme, river, readTurns);
+      const surface = theme.pixel ? tileSurface(code, theme, river, readTurns) : tileFaceSurface(code, theme, river, readTurns);
       faces.set(faceKey, theme.pixel ? new THREE.MeshBasicMaterial({
         map: surface.map, color: faded ? river ? '#e7e3d3' : '#b5b4a8' : '#ffffff', toneMapped: false,
       }) : new THREE.MeshPhysicalMaterial({
-        map: surface.map, bumpMap: surface.bump, bumpScale: .009,
-        roughnessMap: surface.roughness, roughness: river ? .82 : .64,
-        color: faded ? river ? '#f1efe9' : '#c3c0b5' : '#ffffff', metalness: 0,
-        clearcoat: river ? .08 : .26, clearcoatRoughness: river ? .45 : .25,
-        ior: 1.48, envMapIntensity: river ? .45 : .7,
+        // The bump map doubles as the glaze mask: the cut letter is matte, so a
+        // reflection brightens the china around it and never the ink itself.
+        map: surface.map, bumpMap: surface.bump, bumpScale: river ? .06 : .2, clearcoatMap: surface.bump,
+        roughnessMap: surface.roughness, roughness: river ? .7 : .34,
+        color: faded ? river ? '#c9c7c1' : '#a09e94' : '#d6d6d6', metalness: 0,
+        clearcoat: river ? .5 : .7, clearcoatRoughness: river ? .3 : .08,
+        ior: 1.5, envMapIntensity: river ? .8 : 1.2,
       }));
     }
     face = faces.get(faceKey)!;

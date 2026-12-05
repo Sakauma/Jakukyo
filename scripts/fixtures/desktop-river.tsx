@@ -9,8 +9,18 @@ import { RiverOverview } from '../../src/table/RiverOverview';
 import { getTheme } from '../../src/table/themes';
 import { prepareTileArt } from '../../src/table/tileArt';
 import { tileName } from '../../src/table/tileTextures';
-import '../../src/styles.css';
+// The same cascade as src/main.tsx, so the fixture renders with the shipped design system.
+import '../../src/styles/tokens.css';
+import '../../src/styles/base.css';
+import '../../src/styles/components.css';
+import '../../src/styles/shell.css';
+import '../../src/styles/panels.css';
+import '../../src/table/tableUI.css';
+import '../../src/effects/effects.css';
 import '../../src/pixelMode.css';
+import '../../src/mobile.css';
+import '../../src/table/printMotion.css';
+import '../../src/table/classicMotion.css';
 
 const flowerLabels = Array.from({length:8}, (_,i) => {
   const f = 'f' + (i+1); return [tileName(f), tileLabel(f)];
