@@ -65,10 +65,10 @@ try {
   await close(); await page.reload({ waitUntil: 'load', timeout: 90_000 }); await waitPixel();
   await page.waitForSelector('.pixel-mode.theme-sakura');
   await settings(); await button('竹影茶室').click();
-  await checkPixelType(page, 'settings', ['.panel h2', '.pixel-setting-copy small', '.volume-slider output'], true);
-  await page.locator('.panel').evaluate(el => el.scrollTop = 0);
-  const panelBounds = await page.locator('.panel').boundingBox();
-  const lastRow = await page.locator('.auto-sort-setting').boundingBox();
+  await checkPixelType(page, 'settings', ['.dialog-title', '.pixel-setting-copy small', '.volume-slider output'], true);
+  await page.locator('.dialog-body').evaluate(el => el.scrollTop = 0);
+  const panelBounds = await page.locator('.dialog').boundingBox();
+  const lastRow = await page.locator('.field:has([aria-label="设置自动理牌"])').boundingBox();
   await screenshot('pixel-settings', { x: panelBounds.x - 8, y: panelBounds.y - 8, width: panelBounds.width + 16, height: Math.ceil(lastRow.y + lastRow.height - panelBounds.y) + 8, scale: 1 });
   if (await page.evaluate(() => CSS.supports('appearance', 'base-select'))) {
     const select = page.getByRole('combobox', { name: '设置托管等级' });
@@ -94,7 +94,7 @@ try {
   await checkPixelType(page, 'stats', ['.experience-header h2']);
   await button('关闭本地战绩').click();
   await button('规则').click();
-  await checkPixelType(page, 'rules', ['.rule-notes li','.panel-intro']); await close();
+  await checkPixelType(page, 'rules', ['.rule-notes li','.dialog-subtitle']); await close();
 
   await settings(); await page.getByPlaceholder('留空使用新牌山').fill('Jakukyo-Pocket-01'); await close();
   await page.locator('.start-button').click();
@@ -112,6 +112,11 @@ try {
   await close(); assert.equal(await hand.count(), 0);
   assert.equal(await page.locator('.accessible-hand button').count(), labels.length);
   // Classic play keeps the original raycast targets instead of a second DOM rack.
+  // The canvas keeps the pixel rack's height for a frame after the switch; measure the settled classic table.
+  await page.waitForFunction(() => {
+    const c = document.querySelector('.table-area canvas'), a = document.querySelector('.table-area');
+    return !!c && !!a && Math.abs(c.getBoundingClientRect().height - a.getBoundingClientRect().height) < 1;
+  });
   const bounds = await canvas.boundingBox();
   let hit = false;
   for (let row = 97; row >= 60 && !hit; row--) {

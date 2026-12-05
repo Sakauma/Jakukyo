@@ -1,0 +1,354 @@
+/* ==========================================================================
+   雀境 · 经典模式 / 右侧纸页
+   从右边滑出的案头纸笺：哑光纸面、1px 墨线、墨字、朱砂印、青瓷选中。
+   全部规则以 .app:not(.pixel-mode) 开头，像素模式逐字节不变。
+   纸色等变量由 classic/shell.css 提供；这里给旧变量留了兜底。
+   ========================================================================== */
+
+/* ---------- 纸页滑入 ---------- */
+/* 关键帧本身不带作用域，但只被下面的经典规则引用，其它模式不会触发。 */
+@keyframes classic-sheet-in {
+  from { opacity: 0; transform: translateX(24px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ---------- 遮罩：只盖住书签右侧的舞台 ---------- */
+.app:not(.pixel-mode) .overlay {
+  inset: 0 0 0 var(--rail-w, 52px);
+  display: grid; justify-items: end; align-items: stretch; padding: 0;
+  background: color-mix(in srgb, var(--bg) 44%, transparent);
+  backdrop-filter: none;
+}
+
+/* ---------- 纸页本体 ---------- */
+.app:not(.pixel-mode) .dialog {
+  position: relative; display: flex; flex-direction: column;
+  width: min(480px, 100%); max-width: 100%;
+  height: 100%; max-height: none; min-height: 0;
+  margin-left: auto;
+  border: 0; border-left: 1px solid var(--hair-2, var(--line));
+  border-radius: 0;
+  background: var(--paper, var(--panel));
+  box-shadow: var(--sheet-shadow, var(--shadow-xl));
+  overflow: hidden;
+  animation: classic-sheet-in 240ms var(--ease-out) both;
+}
+.app:not(.pixel-mode) .dialog-drawer { width: min(440px, 100%); }
+.app:not(.pixel-mode) .dialog-xl { width: min(760px, 100%); height: 100%; max-height: none; }
+
+/* ---------- 抬头：朱砂眉题 + 衬线标题 ---------- */
+.app:not(.pixel-mode) .dialog-header {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s-4);
+  padding: 26px 24px 18px;
+  border-bottom: 1px solid var(--hair-2, var(--line));
+  background: var(--paper, var(--panel));
+}
+.app:not(.pixel-mode) .dialog .eyebrow {
+  color: var(--seal, var(--win));
+  font-size: 12px; font-weight: 600; letter-spacing: .24em; line-height: 1.4;
+}
+.app:not(.pixel-mode) .dialog-title {
+  margin-top: 8px;
+  font: 600 26px/1.25 var(--font-serif);
+  letter-spacing: .1em;
+  color: var(--ink, var(--text));
+}
+.app:not(.pixel-mode) .dialog-subtitle {
+  margin-top: 10px; color: var(--ink-2, var(--muted)); font-size: 13px; line-height: 1.65;
+}
+.app:not(.pixel-mode) .dialog-subtitle code {
+  color: var(--ink, var(--text)); font: 500 12px/1.5 var(--font-mono);
+  font-variant-numeric: tabular-nums; word-break: break-all;
+}
+
+/* ---------- 纸面与页脚 ---------- */
+.app:not(.pixel-mode) .dialog-body {
+  flex: 1 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain;
+  padding: 20px 24px 28px;
+  background: var(--paper, var(--panel));
+}
+.app:not(.pixel-mode) .dialog-footer {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); flex: none;
+  padding: 14px 24px;
+  border-top: 1px solid var(--hair, var(--line-soft));
+  background: var(--paper-2, var(--surface));
+}
+
+/* ---------- 账页行 ---------- */
+.app:not(.pixel-mode) .dialog .field {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--s-5);
+  padding: 12px 0;
+  border-bottom: 1px solid var(--hair, var(--line-soft));
+}
+.app:not(.pixel-mode) .dialog .field:last-child { border-bottom: 0; }
+.app:not(.pixel-mode) .dialog .field strong { display: block; font-size: 14px; font-weight: 500; color: var(--ink, var(--text)); }
+.app:not(.pixel-mode) .dialog .field small { display: block; margin-top: 3px; font-size: 12px; line-height: 1.5; color: var(--ink-2, var(--muted)); }
+.app:not(.pixel-mode) .dialog .field > .select,
+.app:not(.pixel-mode) .dialog .field > .input { flex: none; max-width: 230px; }
+
+/* ---------- 分节 ---------- */
+.app:not(.pixel-mode) .dialog .field-group { padding: 18px 0; border-bottom: 1px solid var(--hair, var(--line-soft)); }
+.app:not(.pixel-mode) .dialog .field-group:last-child { border-bottom: 0; }
+.app:not(.pixel-mode) .dialog .field-group > .section-head { margin-bottom: var(--s-2); }
+.app:not(.pixel-mode) .dialog .section-head > h3,
+.app:not(.pixel-mode) .dialog .section-label {
+  font-family: var(--font-serif); font-size: 13px; font-weight: 600; letter-spacing: .2em;
+  color: var(--ink-2, var(--muted));
+}
+.app:not(.pixel-mode) .dialog .section-label { margin-top: 22px; }
+
+/* ---------- 纸页里的控件 ---------- */
+.app:not(.pixel-mode) .dialog .btn {
+  min-height: 38px; padding: 0 14px;
+  border: 1px solid var(--hair, var(--line-soft)); border-radius: 8px;
+  background: var(--paper-2, var(--surface)); color: var(--ink, var(--text));
+  box-shadow: none;
+}
+.app:not(.pixel-mode) .dialog .btn:hover:not(:disabled) { background: var(--paper, var(--panel)); border-color: var(--hair-2, var(--line)); }
+.app:not(.pixel-mode) .dialog .btn-quiet { background: transparent; color: var(--ink-2, var(--muted)); }
+.app:not(.pixel-mode) .dialog .btn-quiet:hover:not(:disabled) {
+  background: var(--paper-2, var(--surface)); color: var(--ink, var(--text)); border-color: var(--hair-2, var(--line));
+}
+.app:not(.pixel-mode) .dialog .btn-primary {
+  border-color: var(--jade, var(--accent)); background: var(--jade, var(--accent));
+  color: var(--on-accent, #fff); box-shadow: none;
+}
+.app:not(.pixel-mode) .dialog .btn-win {
+  border-color: var(--seal, var(--win)); background: var(--seal, var(--win));
+  color: var(--seal-ink, #fdf6ee); box-shadow: none;
+}
+.app:not(.pixel-mode) .dialog .btn-sm { min-height: 32px; padding: 0 10px; border-radius: 6px; font-size: 13px; }
+.app:not(.pixel-mode) .dialog .btn-ghost { background: transparent; border-color: transparent; color: var(--ink-2, var(--muted)); }
+.app:not(.pixel-mode) .dialog .btn-ghost:hover:not(:disabled) {
+  background: var(--paper-2, var(--surface)); border-color: var(--hair, var(--line-soft)); color: var(--ink, var(--text));
+}
+.app:not(.pixel-mode) .dialog .btn-primary:hover:not(:disabled) { background: color-mix(in srgb, var(--jade, var(--accent)) 86%, black); border-color: var(--jade, var(--accent)); }
+.app:not(.pixel-mode) .dialog .btn-win:hover:not(:disabled) { background: color-mix(in srgb, var(--seal, var(--win)) 86%, black); border-color: var(--seal, var(--win)); }
+
+/* 圆形纸扣（放在按钮段之后，才不会被上面的通用按钮盖掉） */
+.app:not(.pixel-mode) .dialog .dialog-close {
+  display: grid; place-items: center; flex: none;
+  width: 34px; height: 34px; min-height: 34px; padding: 0;
+  border: 1px solid var(--hair, var(--line-soft)); border-radius: 50%;
+  background: var(--paper-2, var(--surface)); color: var(--ink-2, var(--muted));
+  box-shadow: none;
+}
+.app:not(.pixel-mode) .dialog .dialog-close:hover:not(:disabled) {
+  background: var(--paper, var(--panel)); border-color: var(--hair-2, var(--line)); color: var(--ink, var(--text));
+}
+.app:not(.pixel-mode) .dialog .select,
+.app:not(.pixel-mode) .dialog .input {
+  min-height: 36px; padding: 0 10px;
+  border: 1px solid var(--hair, var(--line-soft)); border-radius: 8px;
+  background: var(--paper, var(--panel)); color: var(--ink, var(--text)); font-size: 14px;
+}
+.app:not(.pixel-mode) .dialog .switch {
+  border-color: var(--hair-2, var(--line));
+  background: color-mix(in srgb, var(--ink, var(--text)) 8%, var(--paper, var(--panel)));
+}
+.app:not(.pixel-mode) .dialog .switch.on { background: var(--jade, var(--accent)); border-color: var(--jade, var(--accent)); }
+.app:not(.pixel-mode) .dialog .segmented {
+  padding: 3px; gap: 2px;
+  border: 1px solid var(--hair, var(--line-soft)); border-radius: 8px;
+  background: var(--paper-2, var(--surface));
+}
+.app:not(.pixel-mode) .dialog .segmented > button {
+  min-height: 32px; padding: 0 12px; border-radius: 6px; color: var(--ink-2, var(--muted));
+}
+.app:not(.pixel-mode) .dialog .segmented > button:hover:not(:disabled) { background: transparent; color: var(--ink, var(--text)); }
+.app:not(.pixel-mode) .dialog .segmented > button[aria-pressed="true"],
+.app:not(.pixel-mode) .dialog .segmented > button.is-selected {
+  background: var(--jade, var(--accent)); color: var(--on-accent, #fff); box-shadow: none; font-weight: 600;
+}
+
+/* ---------- 声音 ---------- */
+.app:not(.pixel-mode) .dialog .audio-controls { padding: var(--s-3) 0 var(--s-4); border-bottom: 1px solid var(--hair, var(--line-soft)); }
+.app:not(.pixel-mode) .dialog .volume-slider {
+  display: grid; grid-template-columns: 76px 1fr 46px; align-items: center; gap: var(--s-3);
+  margin: 12px 0; font-size: 13px; color: var(--ink, var(--text));
+}
+.app:not(.pixel-mode) .dialog .volume-slider output {
+  color: var(--ink-2, var(--muted)); font-variant-numeric: tabular-nums; text-align: right; font-size: 12px;
+}
+.app:not(.pixel-mode) .dialog .volume-slider.volume-disabled { opacity: .45; }
+.app:not(.pixel-mode) .dialog .volume-slider input[type="range"]::-webkit-slider-runnable-track { height: 3px; background: var(--hair-2, var(--line)); }
+.app:not(.pixel-mode) .dialog .volume-slider input[type="range"]::-webkit-slider-thumb {
+  width: 14px; height: 14px; margin-top: -5.5px; background: var(--jade, var(--accent)); box-shadow: none;
+}
+.app:not(.pixel-mode) .dialog .volume-slider input[type="range"]::-moz-range-track { height: 3px; background: var(--hair-2, var(--line)); }
+.app:not(.pixel-mode) .dialog .volume-slider input[type="range"]::-moz-range-thumb {
+  width: 14px; height: 14px; border: 0; background: var(--jade, var(--accent));
+}
+.app:not(.pixel-mode) .dialog .audio-controls-footer {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); margin-top: var(--s-4);
+}
+.app:not(.pixel-mode) .dialog .audio-controls-footer small { color: var(--ink-2, var(--muted)); font-size: 12px; line-height: 1.5; }
+.app:not(.pixel-mode) .dialog .audio-controls-footer button { flex: none; }
+.app:not(.pixel-mode) .dialog .music-volume { padding: var(--s-3) 0 var(--s-4); border-bottom: 1px solid var(--hair, var(--line-soft)); }
+.app:not(.pixel-mode) .dialog .effect-setting-actions { display: flex; align-items: center; gap: var(--s-3); }
+
+/* ---------- 画面与数据 ---------- */
+.app:not(.pixel-mode) .dialog .settings-theme { margin-top: var(--s-5); }
+.app:not(.pixel-mode) .dialog .seed-field { display: block; margin-top: var(--s-5); }
+.app:not(.pixel-mode) .dialog .seed-field > strong { display: block; font-size: 14px; font-weight: 500; color: var(--ink, var(--text)); }
+.app:not(.pixel-mode) .dialog .seed-field > small { display: block; margin-top: 4px; font-size: 12px; line-height: 1.5; color: var(--ink-2, var(--muted)); }
+.app:not(.pixel-mode) .dialog .seed-field input { display: block; width: 100%; margin-top: 10px; }
+.app:not(.pixel-mode) .dialog .settings-bottom { display: flex; justify-content: space-between; gap: var(--s-3); margin-top: var(--s-5); }
+.app:not(.pixel-mode) .dialog .data-backup { margin-top: var(--s-4); }
+.app:not(.pixel-mode) .dialog .data-backup h3 {
+  margin-bottom: var(--s-3); font-family: var(--font-serif); font-size: 13px; font-weight: 600;
+  letter-spacing: .2em; color: var(--ink-2, var(--muted));
+}
+.app:not(.pixel-mode) .dialog .data-backup-actions { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+.app:not(.pixel-mode) .dialog .data-backup p { margin: 10px 0; font-size: 13px; line-height: 1.65; color: var(--ink-2, var(--muted)); }
+.app:not(.pixel-mode) .dialog .data-backup-confirm {
+  margin-top: var(--s-3); padding: var(--s-4);
+  border: 1px solid var(--hair, var(--line-soft)); border-radius: 10px;
+  background: var(--paper-2, var(--surface));
+}
+.app:not(.pixel-mode) .dialog .data-backup-confirm > strong { font-weight: 500; color: var(--seal, var(--win)); }
+.app:not(.pixel-mode) .dialog .data-backup-confirm dl { margin: var(--s-3) 0; font-size: 13px; }
+.app:not(.pixel-mode) .dialog .data-backup-confirm dl > div { display: flex; gap: var(--s-3); justify-content: space-between; margin: 6px 0; }
+.app:not(.pixel-mode) .dialog .data-backup-confirm dt { color: var(--ink-2, var(--muted)); }
+.app:not(.pixel-mode) .dialog .data-backup-confirm dd { margin: 0; text-align: right; color: var(--ink, var(--text)); font-variant-numeric: tabular-nums; }
+
+/* ---------- 规则：两列账格 + 朱砂小圆点 ---------- */
+.app:not(.pixel-mode) .dialog .rules-grid {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px;
+  border: 1px solid var(--hair, var(--line-soft)); border-radius: 12px; overflow: hidden;
+  background: var(--hair, var(--line-soft));
+}
+.app:not(.pixel-mode) .dialog .rules-fact { padding: 14px 16px; background: var(--paper-2, var(--surface)); }
+.app:not(.pixel-mode) .dialog .rules-fact strong {
+  display: block; font: 600 18px/1.35 var(--font-serif); letter-spacing: .06em; color: var(--ink, var(--text));
+}
+.app:not(.pixel-mode) .dialog .rules-fact:first-child strong { color: var(--seal, var(--win)); }
+.app:not(.pixel-mode) .dialog .rules-fact span { display: block; margin-top: 6px; font-size: 12px; color: var(--ink-2, var(--muted)); }
+.app:not(.pixel-mode) .dialog .rule-notes { display: flex; flex-direction: column; gap: 10px; margin-top: var(--s-3); }
+.app:not(.pixel-mode) .dialog .rule-notes li {
+  position: relative; padding-left: 20px; font-size: 14px; line-height: 1.7; color: var(--ink, var(--text));
+}
+.app:not(.pixel-mode) .dialog .rule-notes li::before {
+  content: ''; position: absolute; left: 3px; top: .66em;
+  width: 6px; height: 6px; border-radius: 50%; background: var(--seal, var(--win));
+}
+.app:not(.pixel-mode) .dialog .rule-notes b { font-weight: 600; color: var(--ink, var(--text)); }
+
+/* ---------- 主题：两列纸样 ---------- */
+.app:not(.pixel-mode) .dialog .theme-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.app:not(.pixel-mode) .dialog .theme-option {
+  position: relative; display: flex; flex-direction: column; gap: 4px; padding: 10px; text-align: left;
+  border: 1px solid var(--hair, var(--line-soft)); border-radius: 12px;
+  background: var(--paper-2, var(--surface)); color: var(--ink, var(--text));
+}
+.app:not(.pixel-mode) .dialog .theme-option:hover { border-color: var(--hair-2, var(--line)); background: var(--paper-2, var(--surface)); }
+.app:not(.pixel-mode) .dialog .theme-option.selected {
+  border-color: var(--jade, var(--accent));
+  background: color-mix(in srgb, var(--jade, var(--accent)) 8%, var(--paper, var(--panel)));
+  box-shadow: inset 0 0 0 1px var(--jade, var(--accent));
+}
+.app:not(.pixel-mode) .dialog .theme-sample {
+  position: relative; display: flex; align-items: center; justify-content: center; gap: 4px;
+  height: 84px; margin-bottom: 8px;
+  border: 6px solid var(--swatch-rail); border-radius: 10px;
+  background: var(--swatch-felt); overflow: hidden;
+  box-shadow: inset 0 0 0 1px var(--swatch-trim);
+}
+.app:not(.pixel-mode) .dialog .theme-sample::before { content: none; }
+.app:not(.pixel-mode) .dialog .theme-name { font-size: 14px; font-weight: 500; color: var(--ink, var(--text)); }
+.app:not(.pixel-mode) .dialog .theme-subtitle { font-size: 12px; color: var(--ink-2, var(--muted)); }
+.app:not(.pixel-mode) .dialog .theme-check {
+  position: absolute; top: 10px; right: 10px; display: grid; place-items: center; width: 22px; height: 22px;
+  border-radius: 50%; background: var(--jade, var(--accent)); color: var(--on-accent, #fff);
+  opacity: 0; transform: scale(.6);
+  transition: opacity var(--t-fast) var(--ease-out), transform var(--t-fast) var(--ease-out);
+}
+.app:not(.pixel-mode) .dialog .theme-option.selected .theme-check { opacity: 1; transform: none; }
+
+/* ---------- 像素模式卡（回归测试要读 small 的文字与字号） ---------- */
+.app:not(.pixel-mode) .dialog .pixel-setting {
+  display: flex; align-items: center; gap: var(--s-4); width: 100%; min-height: 72px;
+  margin: var(--s-3) 0 var(--s-2); padding: 12px 14px;
+  border: 1px solid var(--hair, var(--line-soft)); border-radius: 12px; text-align: left;
+  background: var(--paper-2, var(--surface)); color: var(--ink, var(--text));
+}
+.app:not(.pixel-mode) .dialog .pixel-setting:hover { border-color: var(--hair-2, var(--line)); }
+.app:not(.pixel-mode) .dialog .pixel-setting.is-on {
+  border-color: var(--jade, var(--accent));
+  background: color-mix(in srgb, var(--jade, var(--accent)) 8%, var(--paper, var(--panel)));
+}
+.app:not(.pixel-mode) .dialog .pixel-setting-copy { flex: 1 1 auto; min-width: 0; }
+.app:not(.pixel-mode) .dialog .pixel-setting-copy strong { display: block; font-size: 14px; font-weight: 500; color: var(--ink, var(--text)); }
+.app:not(.pixel-mode) .dialog .pixel-setting-copy small { display: block; margin-top: 4px; font-size: 12px; line-height: 1.5; color: var(--ink-2, var(--muted)); }
+
+/* ---------- 对局记录：编号 + 文本 ---------- */
+.app:not(.pixel-mode) .dialog .log-list { display: flex; flex-direction: column; }
+.app:not(.pixel-mode) .dialog .log-list > div {
+  display: flex; gap: 12px; padding: 10px 0;
+  border-bottom: 1px solid var(--hair, var(--line-soft));
+  font-size: 13px; line-height: 1.65;
+}
+.app:not(.pixel-mode) .dialog .log-list > div:last-of-type { border-bottom: 0; }
+.app:not(.pixel-mode) .dialog .log-list > div > span {
+  flex: none; min-width: 26px; padding-top: 1px;
+  color: var(--seal, var(--win)); font: 500 12px/1.6 var(--font-mono); font-variant-numeric: tabular-nums;
+}
+.app:not(.pixel-mode) .dialog .log-list p { min-width: 0; color: var(--ink, var(--text)); overflow-wrap: anywhere; }
+.app:not(.pixel-mode) .dialog .log-empty { padding: var(--s-6) 0; text-align: center; color: var(--ink-2, var(--muted)); font-size: 13px; }
+
+/* ---------- 空笺 ---------- */
+.app:not(.pixel-mode) .dialog .empty-state {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--s-3);
+  min-height: 220px; padding: var(--s-7); text-align: center;
+  border: 1px dashed var(--hair-2, var(--line)); border-radius: 12px;
+  background: var(--paper-2, var(--surface));
+}
+.app:not(.pixel-mode) .dialog .empty-state-mark {
+  display: grid; place-items: center; width: 54px; height: 54px;
+  border: 1px solid var(--hair-2, var(--line)); border-radius: 50%;
+  color: var(--seal, var(--win)); background: transparent;
+}
+.app:not(.pixel-mode) .dialog .empty-state strong {
+  font: 600 20px/1.3 var(--font-serif); letter-spacing: .08em; color: var(--ink, var(--text));
+}
+.app:not(.pixel-mode) .dialog .empty-state p { max-width: 36em; font-size: 13px; line-height: 1.65; color: var(--ink-2, var(--muted)); }
+
+/* ---------- 牌河全览：更宽的右侧纸页 ---------- */
+.app:not(.pixel-mode) .river-overlay {
+  inset: 0 0 0 var(--rail-w, 52px);
+  justify-items: end; align-items: stretch; padding: 0;
+  background: color-mix(in srgb, var(--bg) 44%, transparent);
+  backdrop-filter: none;
+}
+.app:not(.pixel-mode) .river-overview { width: min(760px, 100%); height: 100%; max-height: none; }
+.app:not(.pixel-mode) .river-overview-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-4); }
+.app:not(.pixel-mode) .river-overview-grid.is-single { grid-template-columns: minmax(0, 1fr); max-width: 680px; margin: 0 auto; }
+.app:not(.pixel-mode) .river-history {
+  --river-tile-width: 40px; min-width: 0; padding: var(--s-4);
+  border: 1px solid var(--hair, var(--line-soft)); border-radius: 12px;
+  background: var(--paper-2, var(--surface)); box-shadow: none;
+}
+.app:not(.pixel-mode) .is-single .river-history { --river-tile-width: 56px; }
+.app:not(.pixel-mode) .river-history header {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); margin-bottom: var(--s-3);
+}
+.app:not(.pixel-mode) .river-history header > span { font-size: 12px; color: var(--ink-2, var(--muted)); white-space: nowrap; }
+.app:not(.pixel-mode) .river-history header .river-match-count {
+  display: block; margin-top: 4px; font-size: 12px; font-weight: 500; color: var(--accent-text);
+}
+.app:not(.pixel-mode) .river-player-name { font-size: 14px; font-weight: 600; color: var(--ink, var(--text)); }
+.app:not(.pixel-mode) .river-player-focus {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 32px; padding: 0;
+  color: var(--ink, var(--text)); font-size: 14px; font-weight: 600;
+}
+.app:not(.pixel-mode) .river-player-focus:hover { color: var(--accent-text); }
+.app:not(.pixel-mode) .river-match-summary {
+  display: flex; align-items: center; gap: var(--s-3); margin: 0 0 var(--s-4); padding: 10px 14px;
+  border: 1px solid var(--accent-line); border-radius: 10px;
+  background: var(--accent-soft); font-size: 14px; color: var(--ink, var(--text));
+}
+.app:not(.pixel-mode) .river-match-summary span { font-size: 12px; color: var(--ink-2, var(--muted)); }
+.app:not(.pixel-mode) .river-history-row > small {
+  align-self: center; width: 20px; font-size: 12px; color: var(--ink-2, var(--muted)); font-variant-numeric: tabular-nums;
+}
+.app:not(.pixel-mode) .river-empty { min-height: 44px; font-size: 13px; color: var(--ink-2, var(--muted)); }

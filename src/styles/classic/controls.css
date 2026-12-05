@@ -1,0 +1,159 @@
+/* ==========================================================================
+   经典模式 · 指令簇与基础控件
+   指令簇浮在近端桌沿（手牌正下方）；窗口不够宽时落成底部纸带。
+   ========================================================================== */
+
+/* ---------- 指令簇 ---------- */
+.app:not(.pixel-mode) .play-dock {
+  position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); z-index: var(--z-dock);
+  display: flex; align-items: center; gap: var(--cluster-gap);
+  width: max-content; max-width: calc(100% - 2 * (var(--rail-w) + 104px));
+  min-height: var(--cluster-h); padding: 7px 14px;
+  border: 1px solid var(--hair-2); border-radius: 16px;
+  background: var(--paper); box-shadow: var(--slip-shadow);
+}
+
+/* 我的签 */
+.app:not(.pixel-mode) .play-dock > .my-seat {
+  position: relative; flex: none; display: flex; align-items: center; gap: 10px;
+  min-width: 0; padding-right: var(--cluster-gap); border-right: 1px solid var(--hair);
+}
+.app:not(.pixel-mode) .my-avatar {
+  width: 40px; height: 44px; border-radius: 10px; font-size: 22px;
+  border: 1px solid var(--hair-2); background: var(--paper-2); color: var(--ink-2); box-shadow: none;
+}
+.app:not(.pixel-mode) .my-avatar.is-turn { border-color: var(--jade); background: var(--jade); color: var(--on-accent); }
+.app:not(.pixel-mode) .my-name { gap: 5px; margin-bottom: 2px; font-size: var(--fs-xs); color: var(--ink-2); }
+.app:not(.pixel-mode) .my-name > span { padding: 1px 6px; border: 1px solid var(--hair); border-radius: 6px; font-size: var(--fs-xs); color: var(--ink-2); }
+.app:not(.pixel-mode) .my-name > b { font-size: var(--fs-xs); font-weight: 600; color: var(--seal); }
+.app:not(.pixel-mode) .my-seat strong { display: block; font: 600 20px/1.1 var(--font-sans); font-variant-numeric: tabular-nums; letter-spacing: .01em; color: var(--ink); }
+.app:not(.pixel-mode) .my-seat strong small { margin-left: 4px; font-size: var(--fs-xs); font-weight: 400; color: var(--ink-2); }
+.app:not(.pixel-mode) .my-bonuses { min-height: 0; margin-top: 1px; font-size: var(--fs-xs); color: var(--jade); }
+.app:not(.pixel-mode) .my-bonuses:empty { display: none; }
+
+/* 提示：轮到你时朱砂点亮 */
+.app:not(.pixel-mode) .play-dock > .turn-prompt { flex: 1 1 200px; min-width: 0; max-width: 300px; }
+.app:not(.pixel-mode) .prompt-title { gap: 8px; font-size: var(--fs-md); font-weight: 600; line-height: var(--lh-snug); color: var(--ink); }
+.app:not(.pixel-mode) .status-dot { width: 7px; height: 7px; background: var(--hair-2); }
+.app:not(.pixel-mode) .status-dot.your-turn { background: var(--seal); box-shadow: 0 0 0 4px var(--win-soft); }
+.app:not(.pixel-mode) .prompt-detail { margin-top: 2px; font-size: var(--fs-xs); line-height: var(--lh-snug); color: var(--ink-2); }
+.app:not(.pixel-mode) .quick-controls { gap: 5px; margin-top: 6px; }
+.app:not(.pixel-mode) .quick-controls button {
+  min-height: 24px; padding: 0 9px; border-color: var(--hair); background: none; color: var(--ink-2); font-size: var(--fs-xs);
+}
+.app:not(.pixel-mode) .quick-controls button:hover { color: var(--ink); border-color: var(--accent-line); }
+.app:not(.pixel-mode) .quick-controls button.is-on { color: var(--jade); border-color: var(--accent-line); background: var(--accent-soft); }
+
+/* 动作：鸣牌青瓷描边，和牌朱砂实底，打出是主操作 */
+.app:not(.pixel-mode) .play-dock > .response-actions { flex: 0 1 auto; min-width: 0; max-width: none; margin-left: 0; gap: 8px; }
+.app:not(.pixel-mode) .response-actions > .game-actions { flex: 0 1 auto; gap: 6px; }
+.app:not(.pixel-mode) .response-actions > .win-actions { gap: 6px; }
+.app:not(.pixel-mode) .action-button { min-height: 44px; padding: 0 16px; gap: 8px; border-radius: 10px; }
+.app:not(.pixel-mode) .action-button > span { font-size: var(--fs-md); font-weight: 600; }
+.app:not(.pixel-mode) .action-tiles .tile-portrait { --tile-w: 18px; }
+.app:not(.pixel-mode) .game-actions > .action-button:not(.pass-button):not(.riichi-action) { border-color: var(--jade); color: var(--jade); }
+.app:not(.pixel-mode) .game-actions > .action-button:not(.pass-button):not(.riichi-action):hover:not(:disabled) {
+  background: var(--accent-soft); border-color: var(--jade); color: var(--jade);
+}
+.app:not(.pixel-mode) .win-actions > .action-button { min-width: 76px; min-height: 46px; font-weight: 600; }
+.app:not(.pixel-mode) .action-button.riichi-action { color: var(--jade); border-color: var(--jade); background: var(--paper); }
+.app:not(.pixel-mode) .action-button.riichi-action.is-armed { color: var(--on-accent); background: var(--jade); border-color: var(--jade); }
+.app:not(.pixel-mode) .discard-button { min-width: 168px; min-height: 46px; padding: 0 16px; gap: 10px; border-radius: 11px; }
+.app:not(.pixel-mode) .discard-button .tile-portrait { --tile-w: 20px; }
+.app:not(.pixel-mode) .waiting-label { gap: 8px; padding: 0 6px; font-size: var(--fs-sm); color: var(--ink-2); }
+
+/* 托管 */
+.app:not(.pixel-mode) .auto-control {
+  flex: none; flex-direction: row; align-items: center; gap: 8px;
+  padding-left: var(--cluster-gap); border-left: 1px solid var(--hair);
+}
+.app:not(.pixel-mode) .auto-control > span { display: none; }
+.app:not(.pixel-mode) .auto-control .icon-button {
+  width: 38px; height: 38px; border-radius: 10px;
+  border: 1px solid var(--hair-2); background: var(--paper); color: var(--ink-2);
+}
+.app:not(.pixel-mode) .auto-control .icon-button:hover:not(:disabled) { background: var(--paper-2); color: var(--ink); }
+.app:not(.pixel-mode) .auto-control .icon-button.is-active { background: var(--jade); border-color: var(--jade); color: var(--on-accent); }
+.app:not(.pixel-mode) .auto-difficulty-control select {
+  max-width: 118px; min-height: 30px; padding: 0 6px;
+  border: 1px solid var(--hair-2); border-radius: 8px; background: var(--paper); color: var(--ink-2); font-size: var(--fs-xs);
+}
+.app:not(.pixel-mode) .desk-takeover { position: static; transform: none; }
+
+/* 键盘可达的手牌：聚焦时在指令簇上方展开 */
+.app:not(.pixel-mode) .accessible-hand { position: absolute; left: 0; bottom: 0; width: 1px; height: 1px; overflow: hidden; }
+.app:not(.pixel-mode) .accessible-hand:focus-within {
+  display: flex; flex-wrap: wrap; gap: 6px; width: min(640px, 90vw); height: auto; padding: 12px;
+  bottom: calc(100% + 8px); left: 0;
+  border: 1px solid var(--hair-2); border-radius: 12px; background: var(--paper); box-shadow: var(--slip-shadow);
+}
+.app:not(.pixel-mode) .accessible-hand button {
+  min-height: 36px; padding: 0 12px; border: 1px solid var(--hair-2); border-radius: 8px;
+  background: var(--paper-2); color: var(--ink); font-size: var(--fs-sm);
+}
+
+/* ---------- 窗口不够宽（宽高比 < 3:2）：指令簇落成底部纸带 ---------- */
+@media (max-aspect-ratio: 3/2) {
+  .app:not(.pixel-mode) .game-shell { display: flex; flex-direction: column; justify-content: center; }
+  .app:not(.pixel-mode) .table-workspace { display: block; position: relative; flex: 1 1 auto; min-height: 0; max-height: calc(100vw / 1.5); }
+  .app:not(.pixel-mode) .table-area { position: absolute; inset: 0; }
+  .app:not(.pixel-mode) .play-dock {
+    position: relative; left: auto; right: auto; bottom: auto; transform: none;
+    flex: none; width: auto; max-width: none; justify-content: center;
+    min-height: 84px; padding: 10px 16px 12px calc(var(--rail-w) + 16px);
+    border: 0; border-top: 1px solid var(--hair-2); border-radius: 0; box-shadow: none;
+  }
+}
+
+/* ---------- 基础控件：哑光纸片 ---------- */
+.app:not(.pixel-mode) .btn {
+  border-radius: 9px; border-color: var(--hair-2); background: var(--paper); color: var(--ink); box-shadow: none;
+}
+.app:not(.pixel-mode) .btn:hover:not(:disabled) {
+  border-color: var(--jade); background: color-mix(in srgb, var(--paper) 90%, var(--jade)); box-shadow: none;
+}
+.app:not(.pixel-mode) .btn-primary {
+  border-color: color-mix(in srgb, var(--jade) 76%, black); background: var(--jade); color: var(--on-accent); box-shadow: none;
+}
+.app:not(.pixel-mode) .btn-primary:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--jade) 70%, black); background: color-mix(in srgb, var(--jade) 88%, black); box-shadow: none;
+}
+.app:not(.pixel-mode) .btn-win {
+  border-color: color-mix(in srgb, var(--seal) 70%, black); background: color-mix(in srgb, var(--seal) 80%, black);
+  color: var(--seal-ink); box-shadow: none;
+}
+.app:not(.pixel-mode) .btn-win:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--seal) 66%, black); background: color-mix(in srgb, var(--seal) 72%, black); box-shadow: none;
+}
+.app:not(.pixel-mode) .btn-ghost { background: none; border-color: transparent; color: var(--ink-2); }
+.app:not(.pixel-mode) .btn-ghost:hover:not(:disabled) { background: var(--paper-2); border-color: transparent; color: var(--ink); }
+.app:not(.pixel-mode) .btn-quiet { background: none; border-color: var(--hair); color: var(--ink-2); }
+.app:not(.pixel-mode) .btn-quiet:hover:not(:disabled) { color: var(--ink); border-color: var(--jade); background: var(--accent-soft); }
+
+.app:not(.pixel-mode) .switch { border-color: var(--hair-2); background: var(--paper-2); }
+.app:not(.pixel-mode) .switch.on { background: var(--jade); border-color: var(--jade); }
+.app:not(.pixel-mode) .switch.on > span { background: var(--on-accent); box-shadow: 0 1px 2px rgb(12 18 14 / .35); }
+
+.app:not(.pixel-mode) .segmented { padding: 3px; border-color: var(--hair); border-radius: 10px; background: var(--paper-2); }
+.app:not(.pixel-mode) .segmented > button { min-height: 32px; border-radius: 7px; color: var(--ink-2); }
+.app:not(.pixel-mode) .segmented > button:hover:not(:disabled) { color: var(--ink); background: color-mix(in srgb, var(--paper) 70%, transparent); }
+.app:not(.pixel-mode) .segmented > button[aria-pressed="true"],
+.app:not(.pixel-mode) .segmented > button.is-selected {
+  background: var(--paper); color: var(--jade); font-weight: 600; box-shadow: inset 0 0 0 1px var(--accent-line);
+}
+
+.app:not(.pixel-mode) :is(.select, .input, .textarea) {
+  border-radius: 9px; border-color: var(--hair-2); background: var(--paper); color: var(--ink);
+}
+.app:not(.pixel-mode) :is(.select, .input, .textarea):focus-visible {
+  border-color: var(--jade); box-shadow: 0 0 0 3px var(--accent-soft); outline: none;
+}
+.app:not(.pixel-mode) .badge { border-color: var(--hair); color: var(--ink-2); }
+.app:not(.pixel-mode) .badge-accent { color: var(--jade); border-color: var(--accent-line); background: var(--accent-soft); }
+.app:not(.pixel-mode) .badge-win {
+  color: var(--seal-ink); border-color: color-mix(in srgb, var(--seal) 70%, black); background: color-mix(in srgb, var(--seal) 80%, black);
+}
+.app:not(.pixel-mode) kbd { border-color: var(--hair-2); background: var(--paper); color: var(--ink); }
+.app:not(.pixel-mode) .tile-portrait.river-match {
+  outline-color: var(--jade); box-shadow: 0 0 0 3px var(--accent-soft), 0 2px 4px rgb(12 18 14 / .2);
+}

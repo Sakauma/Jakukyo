@@ -1,0 +1,51 @@
+/* ==========================================================================
+   雀境 · 牌河全览
+   ========================================================================== */
+
+.river-overview { height: min(860px, calc(100dvh - 48px)); }
+.river-view-tabs { display: flex; flex-wrap: wrap; width: max-content; max-width: 100%; margin-bottom: var(--s-4); }
+
+.river-match-summary {
+  display: flex; align-items: center; gap: var(--s-3); margin: 0 0 var(--s-4); padding: 10px 14px;
+  border: 1px solid var(--accent-line); border-radius: var(--r-md);
+  background: var(--accent-soft); font-size: var(--fs-base); color: var(--text);
+}
+.river-match-summary span { font-size: var(--fs-xs); color: var(--muted); }
+
+.river-overview-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-4); }
+.river-overview-grid.is-single { grid-template-columns: minmax(0, 1fr); max-width: 680px; margin: 0 auto; }
+
+.river-history { --river-tile-width: 40px; min-width: 0; padding: var(--s-4); }
+.is-single .river-history { --river-tile-width: 56px; }
+.river-history header { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); margin-bottom: var(--s-3); }
+.river-history header > span { font-size: var(--fs-xs); color: var(--muted); white-space: nowrap; }
+.river-history header .river-match-count { display: block; margin-top: 4px; font-size: var(--fs-xs); font-weight: 500; color: var(--accent-text); }
+.river-player-name { font-size: var(--fs-base); font-weight: 600; }
+.river-player-focus { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; padding: 0; color: var(--text); font-size: var(--fs-base); font-weight: 600; }
+.river-player-focus > span { color: var(--muted); font-size: var(--fs-md); }
+.river-player-focus:hover { color: var(--accent-text); }
+
+.river-history-row { display: grid; grid-template-columns: 20px repeat(6, var(--river-tile-width)); gap: 6px; align-items: end; width: max-content; margin-top: 8px; }
+.river-history-row > small { align-self: center; width: 20px; font-size: var(--fs-xs); color: var(--muted); font-variant-numeric: tabular-nums; }
+.river-history-tile { display: inline-flex; flex: none; }
+.river-history-row .tile-portrait { --tile-w: var(--river-tile-width); }
+.is-single .river-history-row { margin-inline: auto; }
+.river-history-tile.is-riichi .tile-portrait { box-shadow: inset 0 0 0 1px rgb(0 0 0 / .1), inset 0 -3px 0 #c74f47, 0 2px 4px rgb(0 0 0 / .4); }
+.river-empty { min-height: 44px; font-size: var(--fs-sm); color: var(--muted); }
+
+@media (max-width: 850px) {
+  .river-overview-grid { grid-template-columns: minmax(0, 1fr); gap: var(--s-3); }
+  .river-history { padding: var(--s-3); }
+}
+
+/* 手机横屏：整页让给牌河，页签横向滚动 */
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 1100px) {
+  .river-overview { height: 100%; max-height: none; }
+  .river-overview .dialog-header { padding: 8px 12px; }
+  .river-overview .dialog-subtitle { display: none; }
+  .river-overview .dialog-body { padding: 10px 12px 12px; }
+  .river-view-tabs { flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; gap: 2px; margin-bottom: 10px; }
+  .river-view-tabs > button { flex: none; min-height: 40px; }
+  .river-history, .is-single .river-history { --river-tile-width: clamp(36px, 5vw, 46px); }
+  .river-player-focus { min-height: 40px; }
+}

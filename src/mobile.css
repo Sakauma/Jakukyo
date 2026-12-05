@@ -1,158 +1,190 @@
-/* Mobile-only controls are absent from the desktop toolbar. */
-.mobile-tools-toggle,.mobile-tools-backdrop,.table-tool-label{display:none}
+/* ==========================================================================
+   雀境 · 手机横屏
+   桌面优先；这里只保证小屏横握时不破版、触控目标够大。
+   ========================================================================== */
 
-@media (orientation:landscape) and (max-height:500px) and (max-width:1100px){
-  :root{--safe-top:env(safe-area-inset-top,0px);--safe-right:env(safe-area-inset-right,0px);--safe-bottom:env(safe-area-inset-bottom,0px);--safe-left:env(safe-area-inset-left,0px)}
-  body{min-width:0}
-  .app{width:100%;height:100vh;height:100dvh;min-height:0;padding:var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left)}
-  .topbar{flex:0 0 44px;height:44px;min-height:44px;padding:0 6px;gap:4px}
-  .brand{gap:5px;min-height:44px}
-  .brand-seal{width:27px;height:32px;font-size:20px}
-  .brand-name{font-size:16px;letter-spacing:2px}
-  .game-heading{display:none}
-  .topbar .mobile-tools-toggle{display:inline-flex;flex:0 0 44px;width:44px;height:44px;margin-left:auto}
-  .header-actions{gap:0;flex:0 0 auto}
-  .header-actions>.icon-button,.header-actions>.text-button{width:44px;height:44px;min-width:44px;padding:0;justify-content:center}
-  .header-actions>.text-button>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-  .header-actions>.river-open-button{width:auto;min-width:68px;min-height:44px;padding:6px 8px;gap:5px}
-  .header-actions>.river-open-button>span{position:static;width:auto;height:auto;clip-path:none;font-size:14px}
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 1100px) {
+  :root {
+    --safe-top: env(safe-area-inset-top, 0px); --safe-right: env(safe-area-inset-right, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px); --safe-left: env(safe-area-inset-left, 0px);
+    --topbar-h: 44px; --dock-h: 64px;
+  }
+  body { min-width: 0; }
+  .app { width: 100%; height: 100vh; height: 100dvh; min-height: 0; padding: var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left); }
 
-  .mobile-tools-backdrop{display:block;position:fixed;inset:0;z-index:5;width:100%;height:100%;padding:0;background:transparent}
-  .table-area>.table-tools{display:none;position:fixed;z-index:6;top:calc(var(--safe-top) + 44px);right:calc(var(--safe-right) + 6px);bottom:auto;left:auto;flex-direction:column;align-items:stretch;gap:2px;width:190px;max-height:calc(100dvh - var(--safe-top) - var(--safe-bottom) - 50px);overflow-y:auto;overscroll-behavior:contain;padding:6px;background:var(--panel);border-color:var(--border-color);box-shadow:0 12px 35px #0008}
-  .table-area>.table-tools.mobile-open{display:flex}
-  .table-tools .sort-hand-button,.table-tools .river-tool-button,.table-tools .icon-button{width:100%;height:auto;min-height:44px;justify-content:flex-start;padding:8px 10px;gap:10px;font-size:14px}
-  .table-tools .table-tool-label{display:inline}
-  .table-tools .exchange-policy-quick{justify-content:space-between;min-height:44px;padding:4px 10px;font-size:14px}
-  .table-tools .exchange-policy-quick select{max-width:132px}
+  /* ---------- 顶栏：图标按钮，文字留给无障碍名称 ---------- */
+  .topbar { display: flex; padding: 0 6px; gap: 4px; }
+  .brand { gap: 6px; min-height: 44px; }
+  .brand-seal { width: 26px; height: 30px; font-size: 19px; }
+  .brand-name { font-size: 16px; letter-spacing: .2em; margin-right: -.2em; }
+  .game-heading { display: none; }
+  .topbar .mobile-tools-toggle { display: inline-flex; flex: none; width: 44px; height: 44px; margin-left: auto; }
+  .header-actions { gap: 0; flex: none; }
+  .nav-group { gap: 0; padding-left: 0; margin-left: 0; border-left: 0; }
+  .nav-group + .nav-group { margin-left: 2px; padding-left: 2px; border-left: 1px solid var(--line-soft); }
+  .nav-button { width: 44px; height: 44px; padding: 0; justify-content: center; }
+  .nav-button > span:not(.table-tool-label) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .nav-button.river-open-button { width: auto; padding: 0 10px; gap: 6px; }
+  .nav-button.river-open-button > span { position: static; width: auto; height: auto; clip-path: none; }
 
-  .is-lobby .table-area canvas{transform:none}
-  .lobby-overlay{align-items:stretch;padding:6px}
-  .lobby-config{width:min(520px,68%);height:100%;max-height:100%;min-width:0;overflow-y:auto;overscroll-behavior:contain;padding:8px;background:color-mix(in srgb,var(--panel) 91%,transparent);border:1px solid var(--border-color);border-radius:8px}
-  .lobby-config h1,.lobby-config h1 em{font-size:23px;line-height:1.2;letter-spacing:1px}
-  .lobby-stamp,.config-label>small,.lobby-config>p.mode-description{display:none}
-  .config-label{font-size:13px;margin:8px 0 5px}
-  .family-tabs{gap:3px;overflow-x:auto;scrollbar-width:thin}
-  .family-tabs>button{flex:0 0 auto;min-height:40px;padding:5px 10px;font-size:13px}
-  .mode-grid{grid-template-columns:repeat(3,minmax(0,1fr));max-height:none;overflow:visible;gap:5px;padding:0}
-  .mode-card{min-width:0;min-height:44px;padding:5px 7px;gap:6px}
-  .mode-card strong{font-size:13px}
-  .mode-card small{display:none}
-  .mode-card .mode-mark{width:25px;height:28px;font-size:20px;flex:0 0 25px}
-  .difficulty-options>button{min-height:44px}
-  .difficulty-options>button>span{font-size:13px}
-  .lobby-options{gap:8px;margin:6px 0;font-size:13px}
-  .lobby-options>label,.exchange-policy-lobby{min-height:40px}
-  .exchange-policy-lobby{font-size:13px}
-  .sichuan-options{gap:5px 10px;font-size:13px}
-  .sichuan-options>label{min-height:40px}
-  .sichuan-options select{min-height:40px;font-size:16px}
-  .sichuan-options input{width:18px;height:18px}
-  .lobby-actions{position:sticky;z-index:2;bottom:-8px;display:flex;align-items:stretch;gap:6px;margin-top:7px;padding:7px 0 8px;background:var(--panel)}
-  .lobby-config .start-button,.lobby-config .resume-button{width:auto;min-width:0;min-height:44px;margin:0;padding:8px 12px;font-size:13px;letter-spacing:0}
-  .lobby-config .start-button{flex:1 1 auto}
-  .lobby-config .resume-button{flex:0 0 auto}
-  .lobby-config .resume-button span{display:none}
+  /* ---------- 牌桌工具：收进右上角的弹出面板 ---------- */
+  .mobile-tools-backdrop { display: block; position: fixed; inset: 0; z-index: 5; width: 100%; height: 100%; padding: 0; background: transparent; }
+  .table-area > .table-tools {
+    display: none; position: fixed; z-index: 6; top: calc(var(--safe-top) + 44px); right: calc(var(--safe-right) + 6px); bottom: auto; left: auto;
+    flex-direction: column; align-items: stretch; gap: 2px; width: 200px;
+    max-height: calc(100dvh - var(--safe-top) - var(--safe-bottom) - 52px); overflow-y: auto; overscroll-behavior: contain;
+    padding: 6px; background: var(--panel); box-shadow: var(--shadow-lg);
+  }
+  .table-area > .table-tools.mobile-open { display: flex; }
+  .table-tools :is(.sort-hand-button, .river-tool-button, .icon-button) { width: 100%; height: auto; min-height: 44px; justify-content: flex-start; padding: 8px 10px; gap: 10px; font-size: var(--fs-base); }
+  .table-tools .table-tool-label { display: inline; }
+  .table-tools .exchange-policy-quick { justify-content: space-between; min-height: 44px; padding: 4px 10px; font-size: var(--fs-sm); }
+  .table-tools .exchange-policy-quick select { max-width: 132px; min-height: 36px; }
 
-  .game-shell>.play-dock{flex:0 0 68px;height:68px;min-height:68px;max-height:68px;gap:6px;padding:7px 8px}
-  .play-dock>.my-seat{flex:0 0 auto;min-width:0;max-width:130px;gap:5px;padding-right:7px}
-  .my-avatar{width:26px;height:32px;font-size:19px;flex-shrink:0}
-  .my-name{gap:3px;margin-bottom:2px;font-size:12px;white-space:nowrap}
-  .my-name span,.my-name b{font-size:11px}
-  .my-seat strong{font-size:16px;line-height:1.1}
-  .my-seat strong small{font-size:11px;margin-left:3px}
-  .my-bonuses{font-size:11px;min-height:0;margin:0}
-  .play-dock>.turn-prompt{flex:1 1 100px;min-width:70px;max-width:180px;max-height:100%;overflow-y:auto}
-  .prompt-title{font-size:13px;line-height:1.25}
-  .prompt-detail{font-size:12px;line-height:1.2;margin-top:2px}
-  .turn-prompt>.quick-controls{display:none}
-  .response-feedback{font-size:13px;line-height:1.25}
-  .response-feedback-blocked .response-feedback-heading{display:none}
-  .response-feedback p{font-size:13px;line-height:1.2;margin:0}
-  .response-help{font-size:12px;margin:2px 0 0}
-  .play-dock>.response-actions{flex:1 1 300px;min-width:0;max-width:none;margin-left:auto;gap:5px;overflow:hidden}
-  .response-actions>.game-actions{flex:1 1 auto;justify-content:flex-start;flex-wrap:nowrap;min-width:0;max-width:none;max-height:none;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;overscroll-behavior-x:contain}
-  .response-actions>.win-actions{gap:5px}
-  .game-actions>.action-button,.win-actions>.action-button{flex:0 0 auto;min-width:58px;min-height:48px;padding:8px 11px;font-size:14px;white-space:nowrap}
-  .game-actions>.discard-button{flex:0 0 auto;width:auto;min-width:120px;max-width:none;min-height:48px;padding:8px 12px;gap:8px}
-  .game-actions>.riichi-action{flex:0 0 auto;width:auto;min-width:58px;max-width:none}
-  .action-tiles i{font-size:11px;padding:1px 2px}
-  .auto-control{flex:0 0 48px;gap:0;padding-left:0;border-left:0}
-  .auto-control>.icon-button{width:48px;height:48px}
-  .auto-control>span,.auto-control>.auto-difficulty-control{display:none}
+  /* ---------- 大厅 ---------- */
+  .is-lobby .table-area canvas { transform: none; }
+  /* The desktop column is capped at 500px; here the card sizes against the viewport. */
+  .lobby-overlay { align-items: stretch; padding: 6px; grid-template-columns: minmax(0, 1fr); }
+  .lobby-card {
+    width: min(540px, 70%); height: 100%; max-height: 100%; min-width: 0; gap: var(--s-3); padding: 10px 12px;
+    overflow-y: auto; overscroll-behavior: contain; background: var(--glass-strong);
+  }
+  .lobby-card h1, .lobby-card h1 em { margin-top: 4px; font-size: 22px; line-height: 1.2; }
+  .lobby-eyebrow, .lobby-stamp, .config-label > small, .lobby-card > .lobby-body > .lobby-section > .mode-description { display: none; }
+  .lobby-body { gap: var(--s-3); }
+  .config-label { min-height: 30px; }
+  .config-label > span { flex: none; white-space: nowrap; }
+  .family-tabs { flex: 0 1 auto; min-width: 0; max-width: none; overflow-x: auto; scrollbar-width: thin; }
+  .family-tabs > button { flex: none; min-height: 36px; padding: 0 10px; }
+  .mode-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .mode-card { min-width: 0; min-height: 44px; padding: 5px 8px; gap: 8px; }
+  .mode-card strong { font-size: var(--fs-sm); }
+  .mode-card small { display: none; }
+  .mode-card .mode-mark { width: 26px; height: 30px; font-size: 17px; flex: none; }
+  .difficulty-options { gap: 6px; }
+  .difficulty-options > button { min-height: 44px; }
+  .lobby-options { gap: 8px; }
+  .lobby-options > label, .exchange-policy-lobby { min-height: 40px; }
+  .sichuan-options { gap: 6px 10px; }
+  .sichuan-options > label { min-height: 40px; }
+  .lobby-cta { position: sticky; z-index: 2; bottom: -10px; flex-direction: row; align-items: stretch; gap: 6px; margin-top: auto; padding: 8px 0 10px; background: var(--panel); }
+  /* Choices scroll underneath the deal button, so soften the edge they pass under. */
+  .lobby-cta::before { content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: 18px; pointer-events: none; background: linear-gradient(to bottom, transparent, var(--panel)); }
+  .lobby-cta .start-button { flex: 1 1 auto; width: auto; min-height: 44px; }
+  .lobby-cta .resume-button { flex: 0 0 auto; width: auto; min-height: 44px; padding: 0 12px; }
+  .lobby-cta .resume-button span { display: none; }
 
-  .round-chip{top:4px;left:5px;gap:5px;padding:4px 7px;font-size:12px}
-  .round-chip>span:first-child{font-size:13px}
-  .dora-chip{top:37px;left:5px;display:flex;align-items:center;gap:5px;max-width:32%}
-  .dora-chip .eyebrow{font-size:11px;letter-spacing:0;white-space:nowrap}
-  .dora-chip>div{gap:3px;margin:0}
-  .mini-tile{min-width:24px;padding:4px 3px;font-size:12px}
-  .seat{min-width:0;max-width:150px;gap:5px;padding:4px 6px}
-  .seat-1,.seat-3{top:auto;bottom:52px}
-  .seat-1{right:5px}.seat-3{left:5px}.seat-2{top:4px}
-  .seat-avatar{width:24px;height:26px;font-size:17px;flex-shrink:0}
-  .seat-name{font-size:12px;line-height:1.2}
-  .seat-name>span,.seat .river-page-note{display:none}
-  .seat-points{font-size:14px;line-height:1.15}
-  .seat-points small{font-size:11px;margin-left:3px}
-  .seat-bonuses{gap:4px;margin:0;font-size:11px}
-  .riichi-badge{font-size:11px;margin-left:0;padding:3px}
-  .table-area>.table-caption:not(.river-selection-count){display:none}
-  .table-area>.river-selection-count{left:5px;bottom:5px;gap:5px;padding:3px 5px;background:var(--panel);border-radius:4px;font-size:12px}
-  .table-area>.discard-feedback{left:5px;bottom:100px;gap:6px;padding:5px 7px}
-  .discard-feedback .tile-portrait{--tile-width:27px}
-  .discard-feedback>div{gap:2px;min-width:0}
-  .discard-feedback>div>span{font-size:14px}
-  .table-area>.riichi-assist{top:4px;right:5px;width:min(210px,34%);max-width:none;max-height:calc(100% - 100px);overflow-y:auto;overscroll-behavior:contain;pointer-events:auto;gap:3px;padding:5px 7px}
-  .assist-summary,.assist-status{gap:3px;line-height:1.25}
-  .assist-summary>span{font-size:12px}
-  .assist-summary>strong,.assist-status>strong,.assist-status>.regional-rule{font-size:13px}
-  .assist-status{padding-top:3px}
-  .assist-status>span{font-size:12px}
-  .assist-wait-area{max-width:100%;overflow-x:auto;scrollbar-width:thin}
-  .assist-waits{flex-wrap:nowrap}
+  /* ---------- 操作坞 ---------- */
+  .play-dock { gap: 8px; padding: 6px 10px; }
+  .play-dock > .my-seat { min-width: 0; max-width: 132px; gap: 8px; padding-right: 8px; }
+  .my-avatar { width: 28px; height: 32px; font-size: 19px; }
+  .my-name { gap: 4px; margin-bottom: 1px; font-size: var(--fs-xs); }
+  .my-seat strong { font-size: 17px; line-height: 1.1; }
+  .my-bonuses { min-height: 0; margin: 0; }
+  .play-dock > .turn-prompt { flex: 1 1 100px; min-width: 70px; max-width: 200px; }
+  .prompt-title { font-size: var(--fs-sm); }
+  .prompt-detail { font-size: var(--fs-xs); margin-top: 2px; }
+  .turn-prompt > .quick-controls { display: none; }
+  .response-feedback { font-size: var(--fs-sm); line-height: 1.3; }
+  .response-feedback-blocked .response-feedback-heading { display: none; }
+  .response-feedback p { font-size: var(--fs-sm); line-height: 1.3; margin: 0; }
+  .response-help { margin: 2px 0 0; }
+  .play-dock > .response-actions { flex: 1 1 300px; min-width: 0; max-width: none; margin-left: auto; gap: 6px; overflow: hidden; }
+  .response-actions > .game-actions { flex: 1 1 auto; justify-content: flex-start; flex-wrap: nowrap; min-width: 0; max-height: none; overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; overscroll-behavior-x: contain; }
+  .response-actions > .win-actions { gap: 6px; }
+  .game-actions > .action-button, .win-actions > .action-button { flex: none; min-width: 60px; min-height: 48px; padding: 8px 12px; white-space: nowrap; }
+  .game-actions > .discard-button { flex: none; width: auto; min-width: 124px; max-width: none; min-height: 48px; padding: 8px 12px; gap: 8px; }
+  .game-actions > .riichi-action { flex: none; width: auto; min-width: 60px; }
+  .auto-control { flex: none; gap: 0; padding-left: 0; border-left: 0; }
+  .auto-control > .btn { width: 48px; height: 48px; }
+  .auto-control > span, .auto-control > .auto-difficulty-control { display: none; }
 
-  .jakukyo-overlay,.experience-overlay,.replay-overlay,.settlement-overlay{padding:max(4px,var(--safe-top)) max(4px,var(--safe-right)) max(4px,var(--safe-bottom)) max(4px,var(--safe-left))}
-  .panel,.result-card{width:min(620px,100%);max-height:100%;padding:12px;overscroll-behavior:contain}
-  .panel>.panel-close{position:sticky;z-index:2;top:0;right:auto;float:right;align-self:flex-end;width:44px;height:44px;margin:-4px -4px 0 0;background:var(--panel)}
-  .panel h2,.result-card h2{font-size:22px;margin:4px 0 12px}
-  .setting-row{padding:8px 0}
-  .setting-row strong{font-size:13px}
-  select,textarea,.setting-row select,.lobby-options select,.exchange-policy-quick select,.exchange-policy-lobby select,.auto-difficulty-control select,.replay-shell select,.panel input:not([type=checkbox]):not([type=range]),.experience-panel input:not([type=checkbox]):not([type=range]),.replay-shell input:not([type=checkbox]):not([type=range]){font-size:16px}
-  .setting-row .switch{min-width:44px;min-height:28px}
-  .quick-controls-settings button{min-height:44px;font-size:12px}
-  .experience-panel{height:100%;max-height:100%;border-radius:10px}
-  .experience-header{flex:none;padding:6px 12px}
-  .experience-header h2{font-size:20px;margin:0}
-  .experience-close{width:44px;height:44px}
-  .experience-content{min-height:0;overflow:auto;overscroll-behavior:contain}
-  .storage-warning .experience-content{padding:12px 16px}
-  .storage-warning p{margin-bottom:12px}
-  .storage-warning-actions button{min-height:44px}
+  /* ---------- 牌桌 HUD ---------- */
+  .round-chip { top: 5px; left: 6px; height: 32px; gap: 8px; padding: 0 10px; font-size: var(--fs-xs); }
+  .round-chip .round-name { font-size: var(--fs-sm); }
+  .dora-chip { top: 42px; left: 6px; }
+  .dora-chip .eyebrow { font-size: var(--fs-xs); letter-spacing: 0; white-space: nowrap; }
+  .dora-chip > div { gap: 3px; margin-top: 4px; }
+  .dora-chip .tile-portrait { --tile-w: 22px; }
+  .seat { min-width: 0; max-width: 150px; gap: 8px; padding: 5px 8px 5px 5px; }
+  .seat-1, .seat-3 { top: auto; bottom: 8px; }
+  .seat-1 { right: 6px; } .seat-3 { left: 6px; }
+  .seat-2 { top: 5px; }
+  .seat-avatar { width: 26px; height: 30px; font-size: 17px; }
+  .seat-name { font-size: var(--fs-xs); }
+  .seat-name > span, .seat .river-page-note { display: none; }
+  .seat-points { font-size: var(--fs-md); line-height: 1.15; }
+  .seat-bonuses { gap: 4px; margin-top: 2px; }
+  .riichi-badge { margin-left: 0; }
+  .table-area > .table-caption:not(.river-selection-count) { display: none; }
+  .table-area > .river-selection-count { left: 6px; bottom: 6px; gap: 6px; padding: 4px 8px; font-size: var(--fs-xs); }
+  .table-area > .discard-feedback { left: 6px; bottom: 62px; gap: 8px; padding: 6px 8px; }
+  .discard-feedback .tile-portrait { --tile-w: 28px; }
+  .discard-feedback > div { gap: 2px; min-width: 0; }
+  .discard-feedback > div > span { font-size: var(--fs-base); }
+  .table-area > .riichi-assist {
+    top: 5px; right: 6px; width: min(220px, 36%); max-width: none; max-height: calc(100% - 96px);
+    gap: 4px; padding: 6px 8px; overflow-y: auto; overscroll-behavior: contain;
+  }
+  .assist-summary, .assist-status { gap: 3px; }
+  .assist-wait-area { max-width: 100%; overflow-x: auto; scrollbar-width: thin; }
+  .assist-waits { flex-wrap: nowrap; }
 
-  .settlement-panel{width:min(1040px,100%);max-height:100%;border-radius:10px}
-  .settlement-header{padding:7px 14px;gap:10px}
-  .settlement-header h2{font-size:22px;margin:2px 0}
-  .settlement-header p{font-size:12px;line-height:1.3}
-  .settlement-outcome-mark{width:38px;height:38px;font-size:24px}
-  .settlement-scroll{flex:1 1 auto;min-height:0;overflow:auto;padding:8px 14px}
-  .settlement-footer{padding:4px 12px;gap:8px}
-  .settlement-footer-secondary,.settlement-footer-actions{gap:8px}
-  .settlement-footer-secondary>button,.settlement-skip,.settlement-next{min-height:44px;font-size:12px}
-  .settlement-next{min-width:126px;padding:7px 10px;gap:7px}
+  /* ---------- 浮层 ---------- */
+  .overlay, .experience-overlay, .replay-overlay, .settlement-overlay {
+    padding: max(4px, var(--safe-top)) max(4px, var(--safe-right)) max(4px, var(--safe-bottom)) max(4px, var(--safe-left));
+  }
+  .dialog, .experience-panel, .replay-shell, .settlement-panel {
+    width: 100%; height: 100%; max-height: none; max-width: none;
+  }
+  .dialog-header, .experience-header, .replay-header, .settlement-header { padding: 8px 12px; gap: 10px; }
+  .dialog-title, .experience-header h2, .replay-header h2, .settlement-header h2 { margin: 2px 0 0; font-size: 21px; }
+  .dialog-subtitle { display: none; }
+  .dialog-body, .experience-content, .settlement-scroll { padding: 8px 12px 12px; }
+  .dialog-footer, .settlement-footer { padding: 6px 12px; gap: 8px; }
+  .dialog-close, .experience-close, .replay-close { width: 44px; height: 44px; }
+  .field { padding: 8px 0; gap: 12px; }
+  .field-group { padding: 10px 0; }
+  .theme-options { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  .theme-sample { height: 54px; border-width: 5px; }
+  .rules-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .rules-fact { padding: 10px 12px; }
+  /* iOS zooms the page when a focused field is under 16px */
+  select, textarea, input:not([type="checkbox"]):not([type="range"]) { font-size: 16px; }
 
-  .replay-shell,.replay-shell.is-viewer{height:100%;max-height:100%;border-radius:10px}
-  .replay-header{padding:5px 12px}
-  .replay-header h2{font-size:20px;margin:0}
-  .replay-close{width:44px;height:44px}
-  .replay-library-tools,.replay-filters{padding:5px 12px;gap:8px}
-  .replay-records{padding:5px 12px 12px}
-  .replay-view-heading{padding:4px 12px}
-  .replay-main{flex-direction:row;min-height:0;overflow:hidden}
-  .replay-board{min-height:0}
-  .replay-detail{width:clamp(150px,27vw,220px);min-height:0;overflow-y:auto;padding:8px 10px;border-left:1px solid var(--border-color);border-top:0}
-  .replay-controls{padding:5px 12px}
-  .replay-progress{margin-bottom:4px}
-  .replay-transport{justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}
-  .replay-transport button{min-height:44px}
-  .win-feedback{top:calc(var(--safe-top) + 46px)}
+  /* ---------- 结算 ---------- */
+  .settlement-kicker { font-size: var(--fs-xs); }
+  .settlement-outcome-mark { width: 40px; height: 40px; font-size: var(--fs-xl); }
+  .settlement-winner-tabs button { min-width: 170px; padding: 8px 10px; }
+  .settlement-winner-gain > strong { font-size: var(--fs-2xl); }
+  .settlement-winner-identity h3 { font-size: var(--fs-lg); }
+  .settlement-wind { width: 40px; height: 46px; font-size: var(--fs-xl); }
+  .settlement-hand { padding: 10px 12px; }
+  .settlement-hand .tile-portrait { --tile-w: 28px; }
+  .settlement-detail-grid { grid-template-columns: minmax(0, 1fr) minmax(220px, .8fr); gap: 16px; margin: 14px 0 16px; }
+  .settlement-han-seal { width: 72px; min-width: 72px; height: 72px; }
+  .settlement-han-seal > strong { font-size: var(--fs-2xl); }
+  .settlement-score-cards { grid-template-columns: repeat(var(--seat-count, 4), minmax(0, 1fr)); gap: 6px; }
+  .settlement-score-card { padding: 8px; }
+  .settlement-score-card > header { margin-bottom: 8px; }
+  .settlement-footer-secondary > button, .settlement-skip, .settlement-next { min-height: 44px; }
+  .settlement-next { min-width: 132px; padding: 8px 12px; gap: 8px; }
+
+  /* ---------- 牌谱 ---------- */
+  .replay-library-tools, .replay-filters { padding: 6px 12px; gap: 8px; }
+  .replay-records { padding: 0 12px 12px; }
+  .replay-record { padding: 12px; gap: 10px; }
+  .replay-view-heading { padding: 6px 12px; }
+  .replay-main { flex-direction: row; min-height: 0; overflow: hidden; }
+  .replay-board { min-height: 0; }
+  .replay-detail { width: clamp(170px, 28vw, 230px); min-height: 0; overflow-y: auto; padding: 8px 10px; border-left: 1px solid var(--line-soft); border-top: 0; }
+  .replay-controls { padding: 6px 12px 8px; }
+  .replay-progress { margin-bottom: 4px; }
+  .replay-transport { justify-content: flex-start; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; }
+  .replay-transport button { min-height: 44px; }
+
+  .win-feedback { top: calc(var(--safe-top) + 46px); }
+  .win-feedback-card { padding: 12px 16px 10px; }
+  .win-feedback-heading h2 { font-size: var(--fs-2xl); }
+
 }

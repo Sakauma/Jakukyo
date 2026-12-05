@@ -1,0 +1,197 @@
+/* ==========================================================================
+   经典模式 · 外壳：纸笺变量 / 舞台 / 书签导航 / 记分条 / 座位签 / 牌桌工具
+   ========================================================================== */
+
+/* ---------- 纸笺变量 ---------- */
+.app:not(.pixel-mode) {
+  --rail-w: 52px;
+  --paper: var(--panel);
+  --paper-2: var(--surface);
+  --ink: var(--text);
+  --ink-2: var(--muted);
+  --hair: var(--line-soft);
+  --hair-2: var(--line);
+  --seal: var(--win);
+  --seal-ink: #fdf6ee;
+  --jade: var(--accent);
+  --slip-shadow: 0 12px 30px -14px rgb(12 18 14 / .5), 0 2px 6px rgb(12 18 14 / .2);
+  --sheet-shadow: -22px 0 48px -26px rgb(12 18 14 / .5);
+  --cluster-h: 60px;
+  --cluster-gap: 14px;
+  background: var(--bg);
+}
+
+/* ---------- 舞台：画布铺满整个窗口 ---------- */
+.app:not(.pixel-mode) .game-shell { position: relative; }
+.app:not(.pixel-mode) .table-workspace { position: absolute; inset: 0; }
+.app:not(.pixel-mode) .table-area { position: absolute; inset: 0; }
+.app:not(.pixel-mode) .table-vignette {
+  background: radial-gradient(ellipse 84% 80% at 50% 46%, transparent 58%, color-mix(in srgb, var(--bg) 20%, transparent) 86%, color-mix(in srgb, var(--bg) 52%, transparent) 100%);
+}
+/* 窗口不够宽（宽高比 < 3:2）时牌桌保持宽幅、指令簇落成底部纸带：见 controls.css 末尾 */
+
+/* ---------- 书签导航：贴在窗口左缘的一列纸签 ---------- */
+.app:not(.pixel-mode) .rail {
+  position: absolute; left: 0; top: 0; bottom: 0; z-index: 40;
+  display: flex; flex-direction: column; align-items: flex-start; gap: 4px;
+  width: var(--rail-w); padding: 10px 0 12px;
+  pointer-events: none;
+}
+.app:not(.pixel-mode) .rail > * { pointer-events: auto; }
+.app:not(.pixel-mode) .rail-seal {
+  display: grid; place-items: center; flex: none; width: 38px; height: 38px; margin: 0 0 6px 7px;
+  border: 1px solid color-mix(in srgb, var(--seal) 68%, black); border-radius: 9px;
+  background: color-mix(in srgb, var(--seal) 82%, black); color: var(--seal-ink);
+  font: 600 20px/1 var(--font-serif);
+  box-shadow: inset 0 0 0 2px rgb(253 246 238 / .26), inset 0 0 0 3px color-mix(in srgb, var(--seal) 58%, black), 0 6px 12px -8px rgb(12 18 14 / .6);
+}
+.app:not(.pixel-mode) .rail-menu { display: none; }
+.app:not(.pixel-mode) .rail-tabs {
+  flex: 1 1 auto; min-height: 0; width: 100%;
+  display: flex; flex-direction: column; align-items: flex-start; gap: 4px;
+}
+.app:not(.pixel-mode) .rail-tab {
+  position: relative; flex: none; display: flex; align-items: center; justify-content: center;
+  width: 40px; min-height: 56px; padding: 10px 0;
+  border: 1px solid var(--hair-2); border-left: 0; border-radius: 0 10px 10px 0;
+  background: var(--paper); color: var(--ink-2);
+  box-shadow: 4px 6px 12px -8px rgb(12 18 14 / .55);
+  transition: transform var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out), background var(--t-fast) var(--ease-out);
+}
+.app:not(.pixel-mode) .rail-tab > span {
+  writing-mode: vertical-rl; text-orientation: upright;
+  font: 500 14px/1 var(--font-serif); letter-spacing: .28em; text-indent: .28em;
+}
+.app:not(.pixel-mode) .rail-tab:hover { transform: translateX(3px); color: var(--ink); }
+.app:not(.pixel-mode) .rail-tab.is-active,
+.app:not(.pixel-mode) .rail-tab.is-active:hover {
+  transform: translateX(6px); color: var(--ink); border-color: var(--jade);
+}
+.app:not(.pixel-mode) .rail-tab.is-active::before {
+  content: ''; position: absolute; left: 0; top: 9px; bottom: 9px; width: 3px;
+  border-radius: 0 2px 2px 0; background: var(--seal);
+}
+.app:not(.pixel-mode) .rail-tab.rail-gap { margin-top: 8px; }
+.app:not(.pixel-mode) .rail-tab.rail-leave { margin-top: auto; color: var(--seal); }
+.app:not(.pixel-mode) .rail-tab.rail-tools { display: none; }
+
+/* ---------- 记分条：局况与宝牌，贴在左上角 ---------- */
+.app:not(.pixel-mode) .table-ledger {
+  position: absolute; z-index: var(--z-hud);
+  left: calc(var(--rail-w) + 12px); top: 12px;
+  display: flex; align-items: stretch;
+  border: 1px solid var(--hair-2); border-radius: 12px;
+  background: var(--paper); box-shadow: var(--slip-shadow);
+  overflow: hidden;
+}
+.app:not(.pixel-mode) .table-ledger > * { position: static; inset: auto; transform: none; }
+.app:not(.pixel-mode) .table-ledger > * + * { border-left: 1px solid var(--hair); }
+.app:not(.pixel-mode) .table-ledger .round-chip {
+  display: flex; align-items: center; gap: 10px; height: auto; padding: 7px 14px;
+  border: 0; border-radius: 0; background: none; box-shadow: none; backdrop-filter: none;
+  font-size: var(--fs-sm); color: var(--ink-2); white-space: nowrap;
+}
+.app:not(.pixel-mode) .table-ledger .round-chip .round-name {
+  padding: 5px 9px; border-radius: 7px;
+  background: color-mix(in srgb, var(--seal) 82%, black); color: var(--seal-ink);
+  font: 600 15px/1 var(--font-serif); letter-spacing: .1em;
+}
+.app:not(.pixel-mode) .table-ledger .round-chip i { width: 1px; height: 14px; background: var(--hair-2); }
+.app:not(.pixel-mode) .table-ledger .round-chip b { margin-left: 5px; color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+.app:not(.pixel-mode) .table-ledger .dora-chip {
+  display: flex; align-items: center; gap: 10px; padding: 6px 14px;
+}
+.app:not(.pixel-mode) .table-ledger .dora-chip .eyebrow { color: var(--ink-2); letter-spacing: .12em; white-space: nowrap; font-size: var(--fs-xs); }
+.app:not(.pixel-mode) .table-ledger .dora-chip > div { display: flex; align-items: center; gap: 4px; margin-top: 0; }
+.app:not(.pixel-mode) .table-ledger .dora-chip .tile-portrait { --tile-w: 24px; }
+.app:not(.pixel-mode) .table-ledger .dora-chip .wildcard-chip {
+  margin-top: 0; padding-left: 10px; border-left: 1px solid var(--hair);
+  color: var(--jade); font-size: var(--fs-xs);
+}
+
+/* ---------- 座位签：各自贴近自己的座位 ---------- */
+.app:not(.pixel-mode) .seat {
+  position: absolute; z-index: var(--z-hud);
+  display: flex; align-items: center; gap: 10px;
+  min-width: 0; padding: 7px 12px 7px 7px;
+  border: 1px solid var(--hair-2); border-radius: 12px;
+  background: var(--paper); box-shadow: var(--slip-shadow); backdrop-filter: none;
+}
+/* 对家：记分条下方正中；下家：右缘；上家：书签右侧 */
+.app:not(.pixel-mode) .seat-2 { left: 50%; right: auto; top: 14px; transform: translateX(-50%); }
+.app:not(.pixel-mode) .seat-1 { right: 12px; top: 50%; transform: translateY(-50%); }
+.app:not(.pixel-mode) .seat-3 { left: calc(var(--rail-w) + 12px); top: 50%; transform: translateY(-50%); }
+.app:not(.pixel-mode) .seat-info { display: grid; gap: 1px; min-width: 0; }
+.app:not(.pixel-mode) .seat-avatar {
+  width: 36px; height: 40px; border-radius: 9px;
+  border: 1px solid var(--hair-2); background: var(--paper-2); color: var(--ink-2);
+  font-size: 20px; box-shadow: none;
+}
+.app:not(.pixel-mode) .seat-name { font-size: var(--fs-xs); color: var(--ink-2); }
+/* 三席难度相同，不在签上重复 */
+.app:not(.pixel-mode) .seat-name > span { display: none; }
+.app:not(.pixel-mode) .seat-points {
+  margin-top: 0; font: 600 18px/1.15 var(--font-sans); font-variant-numeric: tabular-nums; letter-spacing: .01em; color: var(--ink);
+}
+.app:not(.pixel-mode) .seat-points small { margin-left: 4px; font-size: var(--fs-xs); font-weight: 400; color: var(--ink-2); }
+.app:not(.pixel-mode) .river-page-note { margin-top: 2px; font-size: var(--fs-xs); color: var(--ink-2); }
+.app:not(.pixel-mode) .river-page-note:hover { color: var(--jade); }
+.app:not(.pixel-mode) .river-page-note.is-paged { color: var(--jade); }
+.app:not(.pixel-mode) .seat-bonuses { gap: 2px 6px; margin-top: 2px; font-size: var(--fs-xs); color: var(--jade); }
+.app:not(.pixel-mode) .seat > .thinking-dots { right: 10px; top: 9px; bottom: auto; }
+.app:not(.pixel-mode) .seat .riichi-badge { margin-left: 0; align-self: flex-start; }
+.app:not(.pixel-mode) .seat.seat-active { border-color: var(--jade); box-shadow: 0 0 0 3px var(--accent-soft), var(--slip-shadow); }
+.app:not(.pixel-mode) .seat.seat-active .seat-avatar { border-color: var(--jade); background: var(--jade); color: var(--on-accent); }
+.app:not(.pixel-mode) .seat.seat-won { opacity: .8; }
+
+/* ---------- 牌桌工具：右下角的两列纸扣 ---------- */
+.app:not(.pixel-mode) .table-tools {
+  position: absolute; right: 12px; bottom: 12px; z-index: var(--z-hud);
+  display: grid; grid-template-columns: repeat(2, 42px); gap: 2px; padding: 4px;
+  border: 1px solid var(--hair-2); border-radius: 14px;
+  background: var(--paper); box-shadow: var(--slip-shadow); backdrop-filter: none;
+}
+.app:not(.pixel-mode) .table-tools .tool-chip {
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  width: 42px; height: 40px; padding: 0; border: 0; border-radius: 9px; background: none;
+  color: var(--ink-2); font-size: var(--fs-xs); line-height: 1; white-space: nowrap;
+}
+.app:not(.pixel-mode) .table-tools .tool-chip:hover:not(:disabled) { background: var(--paper-2); color: var(--ink); }
+.app:not(.pixel-mode) .table-tools .tool-chip.is-on {
+  color: var(--jade); background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent-line);
+}
+.app:not(.pixel-mode) .table-tools .tool-chip:disabled { opacity: .4; }
+.app:not(.pixel-mode) .table-tools .exchange-policy-quick {
+  grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 4px;
+  padding: 2px 4px 4px; color: var(--ink-2); font-size: var(--fs-xs); white-space: nowrap;
+}
+.app:not(.pixel-mode) .table-tools .exchange-policy-quick select {
+  max-width: 60px; min-height: 26px; padding: 0 2px; border: 1px solid var(--hair-2); border-radius: 7px;
+  background: var(--paper); color: var(--ink); font-size: var(--fs-xs);
+}
+/* 窗口偏窄时手牌会顶到右下角：工具纸扣上移到下家座位签上方，避开手牌。
+   特异性要高过 classicMotion.css 里桌面宽度的 bottom:6px；手机横屏留给 phone.css。 */
+@media (min-height: 501px) and ((max-aspect-ratio: 159/100) or (max-width: 1180px)) {
+  .app.is-playing:not(.pixel-mode) .table-area > .table-tools { bottom: auto; top: calc(50% - 186px); }
+}
+
+/* ---------- 牌桌角落的小字与提示 ---------- */
+.app:not(.pixel-mode) .table-caption {
+  left: calc(var(--rail-w) + 12px); top: 68px; bottom: auto;
+  padding: 3px 9px; border: 1px solid var(--hair); border-radius: 8px;
+  background: var(--paper); color: var(--ink-2); opacity: 1;
+  font-size: var(--fs-xs); letter-spacing: .08em;
+}
+.app:not(.pixel-mode) .table-caption.river-selection-count {
+  gap: 8px; padding: 4px 10px; border-color: var(--hair-2); background: var(--paper);
+  box-shadow: var(--slip-shadow); color: var(--ink);
+}
+.app:not(.pixel-mode) .table-caption.river-selection-count strong { color: var(--jade); font-weight: 600; }
+.app:not(.pixel-mode) .table-caption.river-selection-count span { color: var(--ink-2); font-size: var(--fs-xs); }
+/* 听牌辅助在右上角；弃牌提示贴在右缘、座位签下方 */
+.app:not(.pixel-mode) .table-area > .riichi-assist { top: 12px; right: 12px; }
+.app:not(.pixel-mode) .table-area > .discard-feedback { left: auto; right: 12px; top: 62%; bottom: auto; }
+.app:not(.pixel-mode) .webgl-notice {
+  bottom: 92px; border-color: var(--seal);
+  background: color-mix(in srgb, var(--seal) 14%, var(--paper)); color: var(--danger);
+}

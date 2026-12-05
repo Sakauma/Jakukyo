@@ -29,6 +29,37 @@ async function writeAtomic(destination, bytes) {
   await rename(temporary, destination);
 }
 
+const MIRROR_HOST = 'hf-mirror.com';
+
+/** The pinned publisher URL first, then the same path on the verified mirror host. */
+function downloadUrls(url) {
+  const primary = new URL(url);
+  const urls = [primary.href];
+  if (primary.hostname === 'huggingface.co') {
+    const mirror = new URL(primary.href);
+    mirror.hostname = MIRROR_HOST;
+    urls.push(mirror.href);
+  }
+  return urls;
+}
+
+/** Tries each candidate once; a network error, timeout or non-2xx status moves to the next. */
+async function download(urls, dispatcher) {
+  for (const url of urls) {
+    try {
+      const response = await fetch(url, { dispatcher, signal: AbortSignal.timeout(60000) });
+      if (!response.ok) {
+        try { await response.body?.cancel(); } catch {}
+        continue;
+      }
+      return Buffer.from(await response.arrayBuffer());
+    } catch {
+      // Unreachable host, timeout or a broken body: fall back to the next candidate.
+    }
+  }
+  throw new Error('Model download failed. Check the network connection and proxy settings.');
+}
+
 async function sourceArchive() {
   const cacheDirectory = join(root, '.cache/models');
   const cachePath = join(cacheDirectory, 'mcr-kdens-s0-fp16.npz');
@@ -46,11 +77,7 @@ async function sourceArchive() {
   let archive;
   try {
     dispatcher = new EnvHttpProxyAgent();
-    const response = await fetch(source.weights.url, { dispatcher, signal: AbortSignal.timeout(60000) });
-    if (!response.ok) throw new Error('Model download failed.');
-    archive = Buffer.from(await response.arrayBuffer());
-  } catch {
-    throw new Error('Model download failed. Check the network connection and proxy settings.');
+    archive = await download(downloadUrls(source.weights.url), dispatcher);
   } finally {
     await dispatcher?.close();
   }

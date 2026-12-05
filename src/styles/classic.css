@@ -1,0 +1,15 @@
+/* ==========================================================================
+   雀境 · 经典模式「案头」
+   画布铺满窗口；书签导航贴在左缘，记分条与座位签浮在牌桌上，指令簇压在近端桌沿。
+   全部规则限定在 .app:not(.pixel-mode) 内，像素模式一行不受影响。
+   导入顺序：shell → controls → lobby → sheets → views → slips
+   ========================================================================== */
+
+@import './classic/shell.css';
+@import './classic/controls.css';
+@import './classic/lobby.css';
+@import './classic/sheets.css';
+@import './classic/views.css';
+@import './classic/slips.css';
+
+@import './classic/phone.css';

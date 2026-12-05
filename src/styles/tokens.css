@@ -1,0 +1,123 @@
+/* ==========================================================================
+   雀境 · 设计系统 / Tokens
+   颜色由 themes.ts 注入到 .app（见 App.tsx 的 themeVariables），
+   这里只放与主题无关的尺度，以及由主题色派生的语义变量。
+   视觉方向：典雅清新 —— 宣纸、青瓷、墨字；哑光纸面、细线、留白。
+   ========================================================================== */
+
+:root {
+  /* — 字体：只用系统字体，游戏必须离线可玩 — */
+  --font-sans: "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei UI", "Microsoft YaHei",
+    "Noto Sans CJK SC", "Source Han Sans SC", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-serif: "Songti SC", "STZhongsong", "STSong", "Noto Serif CJK SC",
+    "Source Han Serif SC", "SimSun", serif;
+  --font-num: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia,
+    "Times New Roman", serif;
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+
+  /* — 字号：最小 12px，不再有 9–11px 的小字 — */
+  --fs-xs: 12px;
+  --fs-sm: 13px;
+  --fs-base: 14px;
+  --fs-md: 16px;
+  --fs-lg: 20px;
+  --fs-xl: 26px;
+  --fs-2xl: 34px;
+  --fs-3xl: 46px;
+
+  /* — 行高 — */
+  --lh-tight: 1.2;
+  --lh-snug: 1.35;
+  --lh-base: 1.6;
+  --lh-loose: 1.8;
+
+  /* — 间距 — */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 20px;
+  --s-6: 24px;
+  --s-7: 32px;
+  --s-8: 40px;
+  --s-9: 56px;
+
+  /* — 圆角 — */
+  --r-xs: 4px;
+  --r-sm: 6px;
+  --r-md: 10px;
+  --r-lg: 14px;
+  --r-xl: 20px;
+  --r-2xl: 28px;
+  --r-full: 999px;
+
+  /* — 阴影：暖调、极淡，像一张纸叠在另一张纸上 — */
+  --shadow-sm: 0 1px 2px rgb(46 38 24 / .08);
+  --shadow-md: 0 6px 18px -8px rgb(46 38 24 / .16), 0 1px 3px rgb(46 38 24 / .08);
+  --shadow-lg: 0 18px 44px -14px rgb(46 38 24 / .2), 0 4px 12px rgb(46 38 24 / .08);
+  --shadow-xl: 0 32px 80px -20px rgb(46 38 24 / .26), 0 8px 20px rgb(46 38 24 / .1);
+
+  /* — 动效 — */
+  --ease-out: cubic-bezier(.16, .84, .32, 1);
+  --ease-in-out: cubic-bezier(.5, 0, .2, 1);
+  --t-fast: 120ms;
+  --t-base: 200ms;
+  --t-slow: 320ms;
+
+  /* — 层级 — */
+  --z-hud: 3;
+  --z-dock: 5;
+  --z-topbar: 6;
+  --z-overlay: 20;
+  --z-dialog: 30;
+  --z-toast: 50;
+  --z-tooltip: 60;
+
+  /* — 布局 — */
+  --topbar-h: 56px;
+  --dock-h: 96px;
+}
+
+html { background: #f1eee4; }
+
+/* 主题色阶：默认值 = 竹影茶室（宣纸白 · 青瓷 · 墨字），运行时由内联样式覆盖 */
+.app,
+.settlement-overlay,
+.experience-overlay,
+.replay-overlay,
+.jakukyo-overlay {
+  --bg: #f1eee4;
+  --surface: #e7e3d6;
+  --panel: #fbfaf5;
+  --raised: #ffffff;
+  --line: #c2bba8;
+  --text: #2a2925;
+  --muted: #67635a;
+  --accent: #3a7565;
+  --on-accent: #fbfaf5;
+  --win: #b4432f;
+  --felt: #245f4e;
+  --tint: var(--accent);
+
+  /* 派生色：必须在主题变量所在的元素上重新计算 */
+  --line-soft: color-mix(in srgb, var(--line) 46%, transparent);
+  --line-strong: color-mix(in srgb, var(--line) 84%, transparent);
+  --sheen: transparent;
+  --text-dim: color-mix(in srgb, var(--text) 76%, var(--surface));
+  --accent-soft: color-mix(in srgb, var(--accent) 14%, transparent);
+  --accent-line: color-mix(in srgb, var(--accent) 52%, transparent);
+  --accent-text: color-mix(in srgb, var(--accent) 90%, var(--text));
+  --tint-soft: color-mix(in srgb, var(--tint) 16%, transparent);
+  --tint-text: color-mix(in srgb, var(--tint) 86%, var(--text));
+  --win-soft: color-mix(in srgb, var(--win) 18%, transparent);
+  --glass: var(--panel);
+  --glass-strong: var(--panel);
+  --scrim: color-mix(in srgb, var(--bg) 78%, transparent);
+  --danger: color-mix(in srgb, var(--win) 82%, var(--text));
+}
+
+/* 清晰棋室：把次要文字再放大一档 */
+.theme-contrast {
+  --fs-xs: 13px;
+  --fs-sm: 14px;
+}

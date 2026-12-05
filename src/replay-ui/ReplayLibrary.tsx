@@ -8,7 +8,7 @@ import type { GameSnapshot } from '../game/types';
 import MahjongTable from '../table/MahjongTable';
 import { TilePortrait } from '../table/TilePortrait';
 import { SeatFlowers } from '../table/SeatFlowers';
-import { tableSeat } from '../table/themes';
+import { tableSeat, themeVariables } from '../table/themes';
 import type { TableTheme } from '../table/themes';
 import { deleteRecord, exportRecordJson, getRecordsError, importRecordJson, listRecords, renameRecord, subscribeRecords, toggleFavorite } from '../records/store';
 import type { GameRecord } from '../records/types';
@@ -123,7 +123,7 @@ export function ReplayLibrary({ theme, onClose }: { theme: TableTheme; onClose: 
   const file = useRef<HTMLInputElement>(null), container = useRef<HTMLElement>(null);
   useEffect(() => { container.current?.focus(); }, []);
   const filtered = records.filter(record => (mode === 'all' || record.mode === mode) && (source === 'all' || record.source === source) && (!favorites || record.favorite));
-  const variables = { '--surface': theme.ui.surface, '--panel': theme.ui.panel, '--raised': theme.ui.raised, '--cream': theme.ui.text, '--muted': theme.ui.muted, '--gold': theme.ui.accent, '--border-color': theme.ui.border, '--felt': theme.felt } as CSSProperties;
+  const variables = themeVariables(theme);
   const attempt = (action: () => void) => { try { action(); } catch (reason) { setNotice(reason instanceof Error ? reason.message : '操作未能完成。'); } };
   async function importFile(selectedFile?: File) {
     if (!selectedFile) return;

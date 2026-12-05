@@ -1,0 +1,123 @@
+/* ==========================================================================
+   经典模式 · 开局屏
+   牌桌退到右侧，左边一张宣纸：标题、玩法牌架；底部一条开局纸带。
+   ========================================================================== */
+
+.app:not(.pixel-mode).is-lobby .table-area canvas { transform: translateX(15%); }
+.app:not(.pixel-mode) .lobby-screen {
+  position: absolute; inset: 0; z-index: var(--z-hud);
+  display: flex; flex-direction: column;
+  padding-left: var(--rail-w);
+  background: linear-gradient(90deg, var(--bg) 0%, color-mix(in srgb, var(--bg) 95%, transparent) 36%, color-mix(in srgb, var(--bg) 56%, transparent) 66%, color-mix(in srgb, var(--bg) 16%, transparent) 100%);
+  overflow: hidden;
+}
+
+/* ---------- 标题 ---------- */
+.app:not(.pixel-mode) .lobby-main {
+  flex: 1 1 auto; min-height: 0;
+  display: flex; flex-direction: column; justify-content: center; gap: clamp(14px, 3.2vh, 32px);
+  padding: clamp(16px, 4vh, 44px) clamp(20px, 4vw, 64px) 10px;
+  overflow-y: auto; overscroll-behavior: contain;
+}
+.app:not(.pixel-mode) .lobby-eyebrow {
+  display: flex; align-items: center; gap: 12px;
+  font-size: var(--fs-xs); letter-spacing: .24em; color: var(--ink-2);
+}
+.app:not(.pixel-mode) .lobby-eyebrow::before { content: ''; width: 28px; height: 1px; background: var(--seal); }
+.app:not(.pixel-mode) .lobby-title h1 {
+  margin-top: 10px; font: 600 clamp(32px, 4.4vw, 58px)/1.14 var(--font-serif); letter-spacing: .06em; color: var(--ink);
+}
+.app:not(.pixel-mode) .lobby-title h1 em { font-style: normal; color: var(--jade); }
+
+/* ---------- 玩法牌架：一手立着的牌 ---------- */
+.app:not(.pixel-mode) .lobby-rack { display: grid; gap: 10px; min-width: 0; }
+.app:not(.pixel-mode) .rack-head { display: flex; align-items: center; gap: 18px; min-width: 0; }
+.app:not(.pixel-mode) .rack-title { flex: none; font-size: var(--fs-xs); font-weight: 600; letter-spacing: .16em; color: var(--ink-2); }
+.app:not(.pixel-mode) .rack-tabs { display: flex; gap: 2px; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.app:not(.pixel-mode) .rack-tabs > button {
+  position: relative; flex: none; min-height: 30px; padding: 0 12px; border-radius: 8px;
+  color: var(--ink-2); font-size: var(--fs-sm);
+}
+.app:not(.pixel-mode) .rack-tabs > button:hover { color: var(--ink); background: color-mix(in srgb, var(--paper) 70%, transparent); }
+.app:not(.pixel-mode) .rack-tabs > button[aria-pressed="true"] { color: var(--ink); font-weight: 600; }
+.app:not(.pixel-mode) .rack-tabs > button[aria-pressed="true"]::after {
+  content: ''; position: absolute; left: 12px; right: 12px; bottom: 2px; height: 2px; border-radius: 1px; background: var(--seal);
+}
+
+.app:not(.pixel-mode) .rack-tiles {
+  display: flex; align-items: flex-end; gap: 8px; min-width: 0;
+  padding: 16px 6px 2px; overflow-x: auto; overflow-y: hidden; scrollbar-width: thin;
+}
+.app:not(.pixel-mode) .rack-tile {
+  position: relative; flex: none; display: flex; flex-direction: column; align-items: center; gap: 6px;
+  width: 68px; padding: 0 0 4px; color: var(--ink-2);
+  transition: transform var(--t-base) var(--ease-out), color var(--t-base) var(--ease-out);
+}
+.app:not(.pixel-mode) .rack-tile-face {
+  display: grid; place-items: center; width: 50px; height: 70px; border-radius: 7px;
+  background: linear-gradient(180deg, #fbf8ef, #efe9d8); color: #263a31;
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / .1), inset 0 -5px 0 rgb(0 0 0 / .13), 0 6px 10px -6px rgb(12 18 14 / .6);
+  font: 600 26px/1 var(--font-serif);
+}
+.app:not(.pixel-mode) .rack-tile:hover:not(:disabled) { transform: translateY(-4px); color: var(--ink); }
+.app:not(.pixel-mode) .rack-tile.is-selected { transform: translateY(-10px); color: var(--ink); }
+.app:not(.pixel-mode) .rack-tile.is-selected .rack-tile-face {
+  color: #1d5a4b;
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / .1), inset 0 -5px 0 rgb(0 0 0 / .13), 0 0 0 3px var(--jade), 0 12px 16px -8px rgb(12 18 14 / .6);
+}
+.app:not(.pixel-mode) .rack-tile.is-selected::after {
+  content: ''; position: absolute; top: -9px; left: 50%; width: 6px; height: 6px; margin-left: -3px;
+  border-radius: 50%; background: var(--seal); box-shadow: 0 0 0 3px var(--win-soft);
+}
+.app:not(.pixel-mode) .rack-tile:disabled { cursor: not-allowed; }
+/* 尚未开放的玩法：牌面朝下 */
+.app:not(.pixel-mode) .rack-tile.is-face-down .rack-tile-face {
+  background: var(--portrait-back, #205746); color: transparent;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / .14), inset 0 -5px 0 rgb(0 0 0 / .24), 0 6px 10px -6px rgb(12 18 14 / .6);
+}
+.app:not(.pixel-mode) .rack-tile-name { font-size: var(--fs-sm); font-weight: 500; line-height: 1.25; text-align: center; }
+.app:not(.pixel-mode) .rack-tile-meta { font-size: var(--fs-xs); color: var(--ink-2); white-space: nowrap; }
+.app:not(.pixel-mode) .lobby-screen .mode-description {
+  max-width: 46em; min-height: 0; font-size: var(--fs-base); line-height: var(--lh-base); color: var(--ink-2);
+}
+
+/* ---------- 开局纸带 ---------- */
+.app:not(.pixel-mode) .deal-bar {
+  flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px;
+  padding: 12px clamp(20px, 4vw, 64px) 14px;
+  border-top: 1px solid var(--hair-2); background: var(--paper);
+}
+.app:not(.pixel-mode) .stepper { display: flex; align-items: center; gap: 8px; }
+.app:not(.pixel-mode) .stepper-label { font-size: var(--fs-xs); font-weight: 600; letter-spacing: .14em; color: var(--ink-2); white-space: nowrap; }
+.app:not(.pixel-mode) .stepper-box {
+  display: flex; align-items: center; border: 1px solid var(--hair-2); border-radius: 10px; background: var(--paper);
+}
+.app:not(.pixel-mode) .stepper-arrow { display: grid; place-items: center; width: 32px; height: 36px; color: var(--ink-2); }
+.app:not(.pixel-mode) .stepper-arrow:hover:not(:disabled) { color: var(--ink); background: var(--paper-2); }
+.app:not(.pixel-mode) .stepper-arrow:disabled { opacity: .3; }
+.app:not(.pixel-mode) .stepper-arrow.is-prev { border-radius: 9px 0 0 9px; }
+.app:not(.pixel-mode) .stepper-arrow.is-next { border-radius: 0 9px 9px 0; }
+.app:not(.pixel-mode) .stepper-arrow.is-prev > svg { transform: rotate(90deg); }
+.app:not(.pixel-mode) .stepper-arrow.is-next > svg { transform: rotate(-90deg); }
+.app:not(.pixel-mode) .stepper-value { min-width: 5.4em; text-align: center; font-size: var(--fs-base); font-weight: 600; color: var(--ink); white-space: nowrap; }
+.app:not(.pixel-mode) .stepper-dots { display: flex; gap: 4px; }
+.app:not(.pixel-mode) .stepper-dots i { width: 5px; height: 5px; border-radius: 50%; background: var(--hair-2); }
+.app:not(.pixel-mode) .stepper-dots i.is-on { background: var(--seal); }
+
+.app:not(.pixel-mode) .deal-bar .sichuan-options { gap: 8px 14px; font-size: var(--fs-sm); color: var(--ink); }
+.app:not(.pixel-mode) .deal-bar .sichuan-options select {
+  min-height: 36px; padding: 0 8px; border: 1px solid var(--hair-2); border-radius: 9px; background: var(--paper); color: var(--ink); font-size: var(--fs-sm);
+}
+.app:not(.pixel-mode) .deal-check { display: inline-flex; align-items: center; gap: 8px; font-size: var(--fs-sm); color: var(--ink); white-space: nowrap; cursor: pointer; }
+.app:not(.pixel-mode) .deal-check input { width: 18px; height: 18px; margin: 0; accent-color: var(--jade); }
+.app:not(.pixel-mode) .deal-theme { min-height: 36px; }
+.app:not(.pixel-mode) .deal-theme .theme-dot { width: 14px; height: 14px; border: 2px solid var(--jade); border-radius: 50%; flex: none; }
+
+.app:not(.pixel-mode) .deal-cta { display: flex; align-items: center; gap: 10px; margin-left: auto; }
+.app:not(.pixel-mode) .deal-bar .start-button { min-height: 48px; padding: 0 22px; border-radius: 11px; font-size: var(--fs-md); letter-spacing: .06em; }
+.app:not(.pixel-mode) .deal-bar .resume-button {
+  display: flex; align-items: center; gap: 10px; width: auto; min-height: 44px; padding: 0 14px;
+  border: 1px solid var(--hair-2); border-radius: 10px; background: var(--paper); color: var(--ink); font-size: var(--fs-sm); white-space: nowrap;
+}
+.app:not(.pixel-mode) .deal-bar .resume-button:hover { border-color: var(--jade); background: var(--accent-soft); color: var(--ink); }
+.app:not(.pixel-mode) .deal-bar .resume-button span { font-size: var(--fs-xs); color: var(--ink-2); }

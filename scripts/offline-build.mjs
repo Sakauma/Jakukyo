@@ -48,8 +48,12 @@ let html = asText(htmlOutput).replace(/<script\b[^>]*\bsrc\s*=\s*(["'])(.*?)\1[^
 });
 
 html = html.replace(/<link\b[^>]*>/gi, tag => {
-  if (attribute(tag, 'rel') !== 'stylesheet') throw new Error(`Unsupported linked resource: ${tag}`);
-  const reference = attribute(tag, 'href');
+  const rel = attribute(tag, 'rel'), reference = attribute(tag, 'href');
+  // An icon written as a data URI is already part of the document; every other link must be a bundled stylesheet.
+  if (rel !== 'stylesheet') {
+    if (rel === 'icon' && reference && /^(data:|#)/i.test(reference)) return tag;
+    throw new Error(`Unsupported linked resource: ${tag}`);
+  }
   const output = reference && outputFor(reference);
   if (!output || output.type !== 'asset' || !output.fileName.endsWith('.css')) throw new Error(`Cannot inline stylesheet ${reference}.`);
   const css = asText(output);
